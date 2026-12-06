@@ -37,23 +37,46 @@ public class Seguidor {
         double deltaY = poseAlvo.getY() - this.poseAtual.getY();
         double deltaR = EasyMathFunctions.normalizeAngle(poseAlvo.getHeading()-this.poseAtual.getHeading());
 
-        double max = Math.max(Math.abs(deltaX),Math.abs(deltaY));
-        if(this.localizador.atPose(this.poseAlvo,0.005,0.005,0.0005)){
-            this.chassi.stop().schedule();
-            this.config = Config.PARADO;
-            return;
+        double max = Math.max(
+                Math.abs(deltaX),
+                Math.abs(deltaY)
+        );
+
+        double vx = 0;
+        double vy = 0;
+
+        if (max > 1e-6) {
+            vx = velMax * deltaX / max;
+            vy = velMax * deltaY / max;
         }
-        this.chassi.autoMove(velMax*deltaX/max,velMax*deltaY/max,deltaR*this.kR,theta).schedule();
+
+        this.chassi.autoMove(vx, vy, deltaR * this.kR, theta).schedule();
     }
     public void seguirLinha(CurvaBezier bezier){
+
         if(config == Config.PARADO){
-            this.config = Config.AUTONOMO;
+            config = Config.AUTONOMO;
+            bezier.resetarOProgresso();
         }
-        if (config == Config.AUTONOMO){
-            bezier.atualizarTaxaDeProgresso(this.localizador.atPose(bezier.getPonto(bezier.getTaxaDeProgresso()), 0.5, 0.5, Math.PI / 90));
-            double t = bezier.getTaxaDeProgresso();
-            this.setPose(bezier.getPonto(t), EasyMathFunctions.clamp(Math.sin(Math.PI*t),0.1,0.7) );
+        double t = bezier.getTaxaDeProgresso();
+
+        EasyPose2d atual = localizador.getPose();
+        EasyPose2d alvo = bezier.getPonto(t);
+
+        if(t < 1.0 && distanciaXY(atual, alvo) < 2.0){
+            bezier.atualizarTaxaDeProgresso(true);
+            t = bezier.getTaxaDeProgresso();
+            alvo = bezier.getPonto(t);
         }
+        if(t >= 1.0){
+            if(finalizarTrajetoria(alvo)){
+                return;
+            }
+        }
+        double distancia = distanciaXY(atual, alvo);
+        double velocidade = EasyMathFunctions.clamp(distancia * 0.1, 0.1, 0.7);
+
+        this.setPose(alvo, velocidade);
     }
     public EasyCommand update(){
         return this.localizador.update();
@@ -81,6 +104,17 @@ public class Seguidor {
         return this.poseAtual;
     }
     public void stop(){
-        this.chassi.stop();
+        this.chassi.stop().schedule();
+    }
+    private double distanciaXY(EasyPose2d pose1, EasyPose2d pose2){
+        return Math.hypot(pose2.getX() - pose1.getX(), pose2.getY() - pose1.getY());
+    }
+    private boolean finalizarTrajetoria(EasyPose2d destino){
+        if(this.localizador.atPose(destino, 1.0, 1.0, Math.toRadians(3))){
+            this.chassi.stop().schedule();
+            this.config = Config.PARADO;
+            return true;
+        }
+        return false;
     }
 }

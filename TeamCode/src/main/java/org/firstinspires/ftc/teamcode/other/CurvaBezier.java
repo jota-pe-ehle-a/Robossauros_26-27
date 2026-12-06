@@ -9,9 +9,6 @@ import dev.easyfamily.EasyStack.util.EasyMathFunctions;
 
 public class CurvaBezier {
     private ArrayList<EasyPose2d> poses = new ArrayList<>();
-    private ArrayList<EasyPose2d> posesSecundarias;
-    private ArrayList<EasyPose2d> posesTerciarias = new ArrayList<>();
-    private ArrayList<EasyPose2d> posesQuaternarias = new ArrayList<>();
     private ArrayList<EasyPose2d> linha = new ArrayList<>();
     private int i = 0;
     public CurvaBezier(EasyPose2d poseInicial, EasyPose2d poseFinal, EasyPose2d... midPoses){
@@ -19,7 +16,6 @@ public class CurvaBezier {
         this.poses.add(poseInicial);
         this.poses.addAll(Arrays.asList(midPoses));
         this.poses.add(poseFinal);
-        this.posesSecundarias = this.poses;
         for(double i = 0; i <= 100; i++){
             t = i/100.0;
             this.linha.add(this.calcularBezier(t));
@@ -36,24 +32,15 @@ public class CurvaBezier {
         return this.linha.get((int)t);
     }
     private EasyPose2d calcularBezier(double t){
-        this.posesSecundarias = this.poses;
-        for(int i = 0; i < this.posesSecundarias.size()-1; i++){
-            for(int j = 0; j < this.posesSecundarias.size()-1; j++){
-                if(i%2 == 0){
-                    this.posesTerciarias.add(j,this.BezierSimples(this.posesSecundarias.get(j),this.posesSecundarias.get(j+1),t));
-                }
-                else {
-                    this.posesQuaternarias.add(j,this.BezierSimples(this.posesSecundarias.get(j),this.posesSecundarias.get(j+1),t));
-                }
+        ArrayList<EasyPose2d> pontos = new ArrayList<>(this.poses);
+        while(pontos.size() > 1){
+            ArrayList<EasyPose2d> proximos = new ArrayList<>();
+            for(int j = 0; j < pontos.size()-1; j++){
+                proximos.add(BezierSimples(pontos.get(j), pontos.get(j+1), t));
             }
-            this.posesSecundarias = i%2==0 ? this.posesTerciarias : this.posesQuaternarias;
-            if(i%2==0){
-                this.posesQuaternarias.clear();
-            }else {
-                this.posesTerciarias.clear();
-            }
+            pontos = proximos;
         }
-        return this.posesSecundarias.get(0);
+        return pontos.get(0);
     }
     private EasyPose2d BezierSimples(EasyPose2d inicio, EasyPose2d fim, double t){
         return new EasyPose2d(
@@ -69,6 +56,9 @@ public class CurvaBezier {
         if(sim && this.i < 100){
             this.i++;
         }
+    }
+    public void resetarOProgresso(){
+        this.i = 0;
     }
     public double getTaxaDeProgresso(){
         return this.i/100.0;
