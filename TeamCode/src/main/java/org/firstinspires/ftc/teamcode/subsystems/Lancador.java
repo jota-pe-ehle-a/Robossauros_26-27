@@ -19,7 +19,7 @@ public class Lancador extends EasySubsystemBase {
         this.motor = new EasyMotor(hardwareMap,"lancador", EasyMotorType.REV_HD_NAKED).floatMode();
         this.motor = this.motor.reversed();
         this.motor.setRPMTolerance(100);
-        this.motor.setVelocityPIDF(0.55,0,0,0.0018);
+        this.motor.setVelocityPIDF(0.55,0,0,0.018);
         this.motor.setVelocityFF(new EasyFFController(coefficients));
         this.setDefaultCommand(this.lancar(0));
     }

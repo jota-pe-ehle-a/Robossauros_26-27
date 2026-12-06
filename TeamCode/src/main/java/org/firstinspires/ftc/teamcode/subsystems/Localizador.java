@@ -14,7 +14,7 @@ import dev.easyfamily.EasyStack.subsytem.EasySubsystemBase;
 import dev.easyfamily.EasyStack.util.EasyMathFunctions;
 
 public class Localizador extends EasySubsystemBase {
-    private final double cmPerTicks = 4.8*Math.PI/2000;
+    private final double inPerTicks = 1.889764*Math.PI/2000;
     private EasyPose2d poseInicial;
     private EasyPose2d poseAtual;
     private double positionF;
@@ -24,8 +24,8 @@ public class Localizador extends EasySubsystemBase {
     private double deltaX;
     private double deltaY;
 
-    private final double offSetF = 5;
-    private final double offSetL = 0;
+    private final double offSetF = -0.590551;
+    private final double offSetL = -1.968504;
 
 
     private Encoder encoderF;
@@ -36,7 +36,7 @@ public class Localizador extends EasySubsystemBase {
 
     @Override
     public void init(HardwareMap hardwareMap) {
-        this.encoderF = new Encoder(hardwareMap,"motorFE", Encoder.Direction.FORWARD);
+        this.encoderF = new Encoder(hardwareMap,"motorFE", Encoder.Direction.REVERSE);
         this.encoderL = new Encoder(hardwareMap,"motorTD", Encoder.Direction.FORWARD);
 
         this.imu = new EasyRevIMU(hardwareMap,"imu", RevHubOrientationOnRobot.LogoFacingDirection.UP, RevHubOrientationOnRobot.UsbFacingDirection.LEFT);
@@ -67,8 +67,8 @@ public class Localizador extends EasySubsystemBase {
         double thetaAtual = this.getTheta();
         double deltaTheta = this.getDeltaTheta();
 
-        this.positionF = this.encoderF.getDeltaPosition()*this.cmPerTicks-deltaTheta*this.offSetF;
-        this.positionL = this.encoderL.getDeltaPosition()*this.cmPerTicks-deltaTheta*this.offSetL;
+        this.positionF = this.encoderF.getDeltaPosition()*this.inPerTicks-deltaTheta*this.offSetF;
+        this.positionL = this.encoderL.getDeltaPosition()*this.inPerTicks-deltaTheta*this.offSetL;
 
         this.deltaX = Math.cos(thetaAtual)*positionF - Math.sin(thetaAtual)*positionL;
         this.deltaY = Math.sin(thetaAtual)*positionF + Math.cos(thetaAtual)*positionL;

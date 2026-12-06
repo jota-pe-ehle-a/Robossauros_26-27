@@ -52,7 +52,7 @@ public class Seguidor {
         if (config == Config.AUTONOMO){
             bezier.atualizarTaxaDeProgresso(this.localizador.atPose(bezier.getPonto(bezier.getTaxaDeProgresso()), 0.5, 0.5, Math.PI / 90));
             double t = bezier.getTaxaDeProgresso();
-            this.setPose(bezier.getPonto(t), Math.sin(Math.PI * t) / 2 + .5);
+            this.setPose(bezier.getPonto(t), EasyMathFunctions.clamp(Math.sin(Math.PI*t),0.1,0.7) );
         }
     }
     public EasyCommand update(){
@@ -72,7 +72,7 @@ public class Seguidor {
         PARADO
     }
     public void irParaPose(EasyPose2d pose){
-        this.setPose(pose,0.8);
+        this.setPose(pose,0.5);
     }
     public boolean atPose(EasyPose2d pose, double toleranciaX,double toleranciaY, double toleranciaR){
         return this.localizador.atPose(pose,toleranciaX,toleranciaY,toleranciaR);

@@ -17,49 +17,25 @@ import dev.easyfamily.EasyStack.license.EasyLicense;
 public class TesteAuto extends LinearOpMode {
     private EasyGamepad pad;
     private RobotContainer robo;
-    private ElapsedTime timer;
 
     @Override
     public void runOpMode() throws InterruptedException {
         EasyLicense.setKey(new Chave().getChave());
         pad = new EasyGamepad(gamepad1);
         robo = new RobotContainer(hardwareMap,pad,new EasyGamepad(gamepad2),telemetry);
-        this.robo.setInitialPose(new EasyPose2d(320.04,213.36,-Math.PI));
+        this.robo.setInitialPose(new EasyPose2d(342.9,213.36,-Math.PI));
+        ElapsedTime timer = new ElapsedTime();
         waitForStart();
         timer.startTime();
-        boolean reseted = false;
         int i = 0;
-        CurvaBezier curva = new CurvaBezier(robo.atirarVermelhoDir,new EasyPose2d(182.88,91.44,0),robo.estacionarVermelho);
+        CurvaBezier curva = new CurvaBezier(new EasyPose2d(342.9,213.36,-Math.PI),robo.estacionarVermelho,new EasyPose2d(335.6,0,0));
         while (opModeIsActive()){
-            switch (i){
-                case 0:
-                    robo.irParaPose(robo.atirarVermelhoDir);
-                    if(robo.atPose(robo.atirarVermelhoDir)){
-                        i++;
-                        break;
-                    }
-                case 1:
-                    robo.stop();
-                    if(!reseted){timer.reset();}
-                    robo.atirar().schedule();
-                    if(timer.milliseconds() >= 5000){
-                        robo.atirar().end(true);
-                        i++;
-                        break;
-                    }
-                case 2:
-                    robo.seguirLinha(curva);
-                    if (curva.getTaxaDeProgresso() >= 0.99) {
-                        robo.stop();
-                        i = -1;
-                        break;
-                    }
-                default:
-                    break;
-            }
+            robo.seguirLinha(curva);
             robo.update();
             EasyDash.pose(robo.getPose());
             EasyDash.tick();
+            telemetry.addData("Pose",robo.getPose());
+            telemetry.update();
         }
     }
 }

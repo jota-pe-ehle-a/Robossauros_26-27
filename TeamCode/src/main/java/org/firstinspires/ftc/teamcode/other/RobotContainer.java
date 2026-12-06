@@ -26,13 +26,13 @@ public class RobotContainer {
     private final Telemetry telemetry;
     private final EasyCommandScheduler scheduler;
 
-    public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(30.48,30.48,Math.PI/4);
-    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(335.28,30.48,3*Math.PI/4);
-    public final EasyPose2d atirarAzulEsq = new EasyPose2d(30.48,335.28,-Math.PI/4);
-    public final EasyPose2d atirarAzulDir = new EasyPose2d(335.28,335.28,-3*Math.PI/4);
+    public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(12,12,Math.PI/4);
+    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(132,12,3*Math.PI/4);
+    public final EasyPose2d atirarAzulEsq = new EasyPose2d(132,132,-3*Math.PI/4);
+    public final EasyPose2d atirarAzulDir = new EasyPose2d(12,132,-Math.PI/4);
 
-    public final EasyPose2d estacionarVermelho = new EasyPose2d(91.44,60.96,Math.PI/2);
-    public final EasyPose2d estacionarAzul = new EasyPose2d(274.32,304.8,-Math.PI/2);
+    public final EasyPose2d estacionarVermelho = new EasyPose2d(36,24,Math.PI/2);
+    public final EasyPose2d estacionarAzul = new EasyPose2d(108,120,-Math.PI/2);
 
 
     @EasyTunable
@@ -109,6 +109,7 @@ public class RobotContainer {
         telemetry.update();
         EasyDash.tunables(RobotContainer.class);
         EasyDash.put("Velocidade(RPM): ",this.lancador.getRPM());
+        EasyDash.pose(this.getPose());
         EasyDash.tick();
     }
     public void setInitialPose(EasyPose2d pose){
