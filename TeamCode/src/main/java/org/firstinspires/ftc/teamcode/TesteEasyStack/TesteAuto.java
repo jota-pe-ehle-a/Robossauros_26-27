@@ -42,7 +42,6 @@ public class TesteAuto extends LinearOpMode {
             switch (i){
                 case 0:
                     robo.seguirLinha(linha);
-                    EasyDash.trajectory(EasyTrajectoryGenerator.generate(linha.getLinha(), new EasyTrajectoryConfig(1,1)));
                     if(robo.atPose(robo.atirarVermelhoDir)){
                         i++;
                     }
@@ -62,7 +61,6 @@ public class TesteAuto extends LinearOpMode {
                     break;
                 case 2:
                     robo.seguirLinha(curva);
-                    EasyDash.trajectory(EasyTrajectoryGenerator.generate(curva.getLinha(), new EasyTrajectoryConfig(1,1)));
                     if (robo.atPose(robo.estacionarVermelho)) {
                         robo.stop();
                         i = -1;

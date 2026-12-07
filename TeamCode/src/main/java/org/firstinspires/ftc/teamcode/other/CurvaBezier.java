@@ -63,4 +63,22 @@ public class CurvaBezier {
     public double getTaxaDeProgresso(){
         return this.i/100.0;
     }
+    public int getQuantidadePontos(){
+        return this.linha.size();
+    }
+
+    public EasyPose2d getPontoPorIndice(int indice){
+        return this.linha.get(indice);
+    }
+
+    public int getIndiceProgresso(){
+        return this.i;
+    }
+
+    public void setIndiceProgresso(int indice){
+        this.i = Math.max(
+                this.i,
+                Math.min(indice, this.linha.size()-1)
+        );
+    }
 }

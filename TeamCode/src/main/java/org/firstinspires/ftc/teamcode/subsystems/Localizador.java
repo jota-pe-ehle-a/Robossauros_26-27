@@ -76,7 +76,7 @@ public class Localizador extends EasySubsystemBase {
         this.poseAtual = new EasyPose2d(
                 this.poseAtual.getX() + deltaX,
                 this.poseAtual.getY() + deltaY,
-                this.lastTheta + deltaTheta
+                thetaAtual
         );
 
         this.lastTheta = thetaAtual;

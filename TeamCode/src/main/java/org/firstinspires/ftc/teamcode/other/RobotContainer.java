@@ -59,7 +59,6 @@ public class RobotContainer {
     public void updateTeleOp(){
         this.driver.update();
         this.efetuator.update();
-        this.seguidor.seguirTeleOp(this.driver);
         if(this.driver.aPressed() && (this.verificarPoseAtirar(atirarAzulEsq)||this.verificarPoseAtirar(atirarAzulDir)||this.verificarPoseAtirar(atirarVermelhoEsq)||this.verificarPoseAtirar(atirarVermelhoDir))){
             if(this.verificarPoseAtirar(atirarAzulDir)){
                 this.seguidor.irParaPose(atirarAzulDir);
@@ -97,6 +96,7 @@ public class RobotContainer {
         } else {
             this.suporte.parar().schedule();
         }
+        this.seguidor.seguirTeleOp(this.driver);
     }
     public void update(){
         this.seguidor.update().schedule();
@@ -118,6 +118,7 @@ public class RobotContainer {
         telemetry.addData("Área Atirar Vermelho Esquerdo",this.verificarPoseAtirar(atirarVermelhoEsq));
         telemetry.addData("Área Atirar Azul Direito",this.verificarPoseAtirar(atirarAzulDir));
         telemetry.addData("Área Atirar Azul Esquerdo",this.verificarPoseAtirar(atirarAzulEsq));
+        telemetry.addData("Pose",this.getPose());
         EasyDash.tick();
         telemetry.update();
     }
@@ -128,7 +129,7 @@ public class RobotContainer {
         return this.seguidor.atPose(pose,36,36,Math.PI);
     }
     public boolean atPose(EasyPose2d pose){
-        return this.seguidor.atPose(pose,1,1,Math.PI/36);
+        return this.seguidor.atPose(pose,2,2,Math.PI/36);
     }
     public EasyCommand atirar(){
         return this.atirar;

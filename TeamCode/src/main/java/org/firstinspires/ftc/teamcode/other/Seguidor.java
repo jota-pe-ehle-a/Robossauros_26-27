@@ -16,6 +16,7 @@ public class Seguidor {
     private EasyPose2d poseAlvo;
     private EasyPose2d poseAtual;
     private final double kR = 1/Math.PI;
+    private final double lookaheadDistance = 3.0;
     private Config config = Config.PARADO;
 
 
@@ -38,10 +39,7 @@ public class Seguidor {
         double deltaY = poseAlvo.getY() - this.poseAtual.getY();
         double deltaR = EasyMathFunctions.normalizeAngle(poseAlvo.getHeading()-this.poseAtual.getHeading());
 
-        double max = Math.max(
-                Math.abs(deltaX),
-                Math.abs(deltaY)
-        );
+        double max = Math.hypot(deltaX,deltaY);
 
         double vx = 0;
         double vy = 0;
@@ -51,7 +49,7 @@ public class Seguidor {
             vy = velMax * deltaY / max;
         }
 
-        this.chassi.autoMove(vx, vy, -deltaR * this.kR, theta).schedule();
+        this.chassi.autoMove(vx, vy, -deltaR * this.kR, theta);
     }
     public void seguirLinha(CurvaBezier bezier){
 
@@ -59,22 +57,23 @@ public class Seguidor {
             config = Config.AUTONOMO;
             bezier.resetarOProgresso();
         }
-        double t = bezier.getTaxaDeProgresso();
 
         EasyPose2d atual = localizador.getPose();
-        EasyPose2d alvo = bezier.getPonto(t);
 
-        if(t < 1.0 && distanciaXY(atual, alvo) < 1.0){
-            bezier.atualizarTaxaDeProgresso(true);
-            t = bezier.getTaxaDeProgresso();
-            alvo = bezier.getPonto(t);
+        int indiceMaisProximo = this.encontrarPontoMaisProximo(bezier, atual);
+
+        bezier.setIndiceProgresso(indiceMaisProximo);
+
+        EasyPose2d destinoFinal = bezier.getPontoPorIndice(bezier.getQuantidadePontos()-1);
+
+        if(finalizarTrajetoria(destinoFinal)){
+            return;
         }
-        if(t >= 1.0){
-            if(finalizarTrajetoria(alvo)){
-                return;
-            }
-        }
+
+        EasyPose2d alvo = encontrarLookahead(bezier, indiceMaisProximo);
+
         double distancia = distanciaXY(atual, alvo);
+
         double velocidade = EasyMathFunctions.clamp(distancia * 0.1, 0.1, 0.3);
 
         this.setPose(alvo, velocidade);
@@ -86,7 +85,7 @@ public class Seguidor {
     }
     public void seguirTeleOp(EasyGamepad pad){
         if (this.config == Config.TELE_OP){
-            this.chassi.teleOpMove(pad.leftStickX(), pad.leftStickY(), pad.rightStickX()).schedule();
+            this.chassi.teleOpMove(pad.leftStickX(), pad.leftStickY(), pad.rightStickX());
         }
     }
     public void startTeleOp(){
@@ -119,5 +118,66 @@ public class Seguidor {
             return true;
         }
         return false;
+    }
+    private int encontrarPontoMaisProximo(
+            CurvaBezier bezier,
+            EasyPose2d atual
+    ){
+        int inicio = bezier.getIndiceProgresso();
+
+        int fim = Math.min(
+                inicio + 20,
+                bezier.getQuantidadePontos()-1
+        );
+
+        int melhorIndice = inicio;
+        double menorDistancia = Double.MAX_VALUE;
+
+        for(int i = inicio; i <= fim; i++){
+
+            EasyPose2d ponto = bezier.getPontoPorIndice(i);
+
+            double distancia = distanciaXY(atual, ponto);
+
+            if(distancia < menorDistancia){
+                menorDistancia = distancia;
+                melhorIndice = i;
+            }
+        }
+
+        return melhorIndice;
+    }
+
+    private EasyPose2d encontrarLookahead(
+            CurvaBezier bezier,
+            int indiceInicial
+    ){
+        double distanciaAcumulada = 0;
+
+        EasyPose2d anterior =
+                bezier.getPontoPorIndice(indiceInicial);
+
+        for(int i = indiceInicial + 1;
+            i < bezier.getQuantidadePontos();
+            i++){
+
+            EasyPose2d atual =
+                    bezier.getPontoPorIndice(i);
+
+            distanciaAcumulada += distanciaXY(
+                    anterior,
+                    atual
+            );
+
+            if(distanciaAcumulada >= lookaheadDistance){
+                return atual;
+            }
+
+            anterior = atual;
+        }
+
+        return bezier.getPontoPorIndice(
+                bezier.getQuantidadePontos()-1
+        );
     }
 }
