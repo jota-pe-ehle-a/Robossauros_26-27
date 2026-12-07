@@ -8,9 +8,10 @@ import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 
 
+
 import dev.easyfamily.EasyStack.Commands.EasyCommand;
 import dev.easyfamily.EasyStack.Commands.EasyCommandScheduler;
-import dev.easyfamily.EasyStack.Commands.EasySequentialCommandGroup;
+import dev.easyfamily.EasyStack.Commands.EasyParallelCommandGroup;
 import dev.easyfamily.EasyStack.dashboard.EasyTunable;
 import dev.easyfamily.EasyStack.gamepad.EasyGamepad;
 import dev.easyfamily.EasyStack.geometry.EasyPose2d;
@@ -25,6 +26,7 @@ public class RobotContainer {
     private final Seguidor seguidor;
     private final Telemetry telemetry;
     private final EasyCommandScheduler scheduler;
+    private final EasyParallelCommandGroup atirar;
 
     public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(12,12,Math.PI/4);
     public final EasyPose2d atirarVermelhoDir = new EasyPose2d(132,12,3*Math.PI/4);
@@ -51,6 +53,8 @@ public class RobotContainer {
         this.driver.setInvertY(true);
         this.efetuator = pad2;
         this.telemetry = telemetry;
+
+        this.atirar = new EasyParallelCommandGroup(this.lancador.lancar(rpm),this.suporte.rodar(1).alongWith(this.coletor.coletar(0.7)).onlyIf(()->this.lancador.getRPM() >= 1200));
     }
     public void updateTeleOp(){
         this.driver.update();
@@ -66,7 +70,7 @@ public class RobotContainer {
             else if(this.verificarPoseAtirar(atirarVermelhoEsq)){
                 this.seguidor.irParaPose(atirarVermelhoEsq);
             }
-            else {
+            else if(this.verificarPoseAtirar(atirarVermelhoDir)){
                 this.seguidor.irParaPose(atirarVermelhoDir);
             }
         }
@@ -103,34 +107,42 @@ public class RobotContainer {
     }
     public void seguirLinha(CurvaBezier bezier){
         this.seguidor.seguirLinha(bezier);
+        telemetry.addData("T",bezier.getTaxaDeProgresso());
     }
     public void telemetry(){
         telemetry.addData("RPM",this.lancador.getRPM());
-        telemetry.update();
         EasyDash.tunables(RobotContainer.class);
         EasyDash.put("Velocidade(RPM): ",this.lancador.getRPM());
-        EasyDash.pose(this.getPose());
+        EasyDash.pose(this.normalizarPoseDash(this.getPose()));
+        telemetry.addData("Área Atirar Vermelho Direito",this.verificarPoseAtirar(atirarVermelhoDir));
+        telemetry.addData("Área Atirar Vermelho Esquerdo",this.verificarPoseAtirar(atirarVermelhoEsq));
+        telemetry.addData("Área Atirar Azul Direito",this.verificarPoseAtirar(atirarAzulDir));
+        telemetry.addData("Área Atirar Azul Esquerdo",this.verificarPoseAtirar(atirarAzulEsq));
         EasyDash.tick();
+        telemetry.update();
     }
     public void setInitialPose(EasyPose2d pose){
         this.seguidor.setInitialPose(pose);
     }
     private boolean verificarPoseAtirar(EasyPose2d pose){
-        return this.seguidor.atPose(pose,91.44,91.44,Math.PI);
-    }
-    public void irParaPose(EasyPose2d pose){
-        this.seguidor.irParaPose(pose);
+        return this.seguidor.atPose(pose,36,36,Math.PI);
     }
     public boolean atPose(EasyPose2d pose){
-        return this.seguidor.atPose(pose,0.5,0.5,Math.PI/90);
+        return this.seguidor.atPose(pose,1,1,Math.PI/36);
     }
     public EasyCommand atirar(){
-        return new EasySequentialCommandGroup(this.lancador.lancar(rpm),this.suporte.rodar(1).alongWith(this.coletor.coletar(0.7)).onlyIf(()->this.lancador.getRPM() >= 1200));
+        return this.atirar;
     }
     public EasyPose2d getPose(){
         return this.seguidor.getPose();
     }
     public void stop(){
         this.seguidor.stop();
+    }
+    public EasyCommandScheduler getScheduler(){
+        return this.scheduler;
+    }
+    private EasyPose2d normalizarPoseDash(EasyPose2d pose){
+        return new EasyPose2d(pose.getX()-72,pose.getY()-72,pose.getHeading());
     }
 }

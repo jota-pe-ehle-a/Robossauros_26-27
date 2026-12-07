@@ -24,8 +24,8 @@ public class Localizador extends EasySubsystemBase {
     private double deltaX;
     private double deltaY;
 
-    private final double offSetF = -0.590551;
-    private final double offSetL = -1.968504;
+    private final double offSetF = 3.25;
+    private final double offSetL = -6.25;
 
 
     private Encoder encoderF;
@@ -37,7 +37,7 @@ public class Localizador extends EasySubsystemBase {
     @Override
     public void init(HardwareMap hardwareMap) {
         this.encoderF = new Encoder(hardwareMap,"motorFE", Encoder.Direction.REVERSE);
-        this.encoderL = new Encoder(hardwareMap,"motorTD", Encoder.Direction.FORWARD);
+        this.encoderL = new Encoder(hardwareMap,"motorTD", Encoder.Direction.REVERSE);
 
         this.imu = new EasyRevIMU(hardwareMap,"imu", RevHubOrientationOnRobot.LogoFacingDirection.UP, RevHubOrientationOnRobot.UsbFacingDirection.LEFT);
         this.imu.init();
@@ -76,7 +76,7 @@ public class Localizador extends EasySubsystemBase {
         this.poseAtual = new EasyPose2d(
                 this.poseAtual.getX() + deltaX,
                 this.poseAtual.getY() + deltaY,
-                this.lastTheta + deltaTheta/2
+                this.lastTheta + deltaTheta
         );
 
         this.lastTheta = thetaAtual;

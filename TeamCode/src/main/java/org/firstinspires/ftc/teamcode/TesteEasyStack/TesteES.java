@@ -17,7 +17,7 @@ public class TesteES extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         EasyLicense.setKey(new Chave().getChave());
         RobotContainer robo = new RobotContainer(hardwareMap, new EasyGamepad(gamepad1),new EasyGamepad(gamepad2),telemetry);
-        robo.setInitialPose(new EasyPose2d(135,60,-Math.PI));
+        robo.setInitialPose(new EasyPose2d(135,60,Math.PI));
         waitForStart();
         robo.startTeleOp();
         while (opModeIsActive()){

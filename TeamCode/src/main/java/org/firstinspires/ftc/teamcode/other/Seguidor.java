@@ -27,6 +27,7 @@ public class Seguidor {
     }
     public void setInitialPose(EasyPose2d initialPose){
         this.localizador.setInitialPose(initialPose);
+        this.poseAtual = this.localizador.getPose();
     }
     private void setPose(EasyPose2d alvo, double velMax){
         this.poseAlvo = alvo;
@@ -50,7 +51,7 @@ public class Seguidor {
             vy = velMax * deltaY / max;
         }
 
-        this.chassi.autoMove(vx, vy, deltaR * this.kR, theta).schedule();
+        this.chassi.autoMove(vx, vy, -deltaR * this.kR, theta).schedule();
     }
     public void seguirLinha(CurvaBezier bezier){
 
@@ -63,7 +64,7 @@ public class Seguidor {
         EasyPose2d atual = localizador.getPose();
         EasyPose2d alvo = bezier.getPonto(t);
 
-        if(t < 1.0 && distanciaXY(atual, alvo) < 2.0){
+        if(t < 1.0 && distanciaXY(atual, alvo) < 1.0){
             bezier.atualizarTaxaDeProgresso(true);
             t = bezier.getTaxaDeProgresso();
             alvo = bezier.getPonto(t);
@@ -74,12 +75,14 @@ public class Seguidor {
             }
         }
         double distancia = distanciaXY(atual, alvo);
-        double velocidade = EasyMathFunctions.clamp(distancia * 0.1, 0.1, 0.7);
+        double velocidade = EasyMathFunctions.clamp(distancia * 0.1, 0.1, 0.3);
 
         this.setPose(alvo, velocidade);
     }
     public EasyCommand update(){
+        this.poseAtual = this.localizador.getPose();
         return this.localizador.update();
+
     }
     public void seguirTeleOp(EasyGamepad pad){
         if (this.config == Config.TELE_OP){
@@ -95,7 +98,7 @@ public class Seguidor {
         PARADO
     }
     public void irParaPose(EasyPose2d pose){
-        this.setPose(pose,0.5);
+        this.setPose(pose,1);
     }
     public boolean atPose(EasyPose2d pose, double toleranciaX,double toleranciaY, double toleranciaR){
         return this.localizador.atPose(pose,toleranciaX,toleranciaY,toleranciaR);
