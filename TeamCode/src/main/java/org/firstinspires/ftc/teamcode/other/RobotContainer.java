@@ -29,9 +29,9 @@ public class RobotContainer {
     private final EasyParallelCommandGroup atirar;
 
     public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(12,12,Math.PI/4);
-    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(132,12,3*Math.PI/4);
-    public final EasyPose2d atirarAzulEsq = new EasyPose2d(132,132,-3*Math.PI/4);
-    public final EasyPose2d atirarAzulDir = new EasyPose2d(12,132,-Math.PI/4);
+    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(135,12,3*Math.PI/4);
+    public final EasyPose2d atirarAzulEsq = new EasyPose2d(135,135,-3*Math.PI/4);
+    public final EasyPose2d atirarAzulDir = new EasyPose2d(12,135,-Math.PI/4);
 
     public final EasyPose2d estacionarVermelho = new EasyPose2d(36,24,Math.PI/2);
     public final EasyPose2d estacionarAzul = new EasyPose2d(108,120,-Math.PI/2);
