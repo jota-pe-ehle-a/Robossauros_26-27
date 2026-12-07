@@ -42,7 +42,7 @@ public class TesteAuto extends LinearOpMode {
             switch (i){
                 case 0:
                     robo.seguirLinha(linha);
-                    if(robo.atPose(robo.atirarVermelhoDir)){
+                    if(robo.atPose(new EasyPose2d(robo.atirarVermelhoDir.getX()-5,robo.atirarVermelhoDir.getY(),robo.atirarVermelhoDir.getHeading()))){
                         i++;
                     }
                     break;
@@ -51,9 +51,8 @@ public class TesteAuto extends LinearOpMode {
                     if(!reseted){
                         timer.reset();
                         reseted = true;
-                        atirar.schedule();
-
                     }
+                    atirar.schedule();
                     if(timer.milliseconds() >= 5000){
                         robo.getScheduler().cancel(atirar);
                         i++;
@@ -68,7 +67,7 @@ public class TesteAuto extends LinearOpMode {
                     break;
                 default:
                     robo.stop();
-                    break;
+                    return;
             }
         }
     }

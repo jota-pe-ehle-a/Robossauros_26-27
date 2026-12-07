@@ -28,10 +28,10 @@ public class RobotContainer {
     private final EasyCommandScheduler scheduler;
     private final EasyParallelCommandGroup atirar;
 
-    public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(12,12,Math.PI/4);
-    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(135,12,3*Math.PI/4);
-    public final EasyPose2d atirarAzulEsq = new EasyPose2d(135,135,-3*Math.PI/4);
-    public final EasyPose2d atirarAzulDir = new EasyPose2d(12,135,-Math.PI/4);
+    public final EasyPose2d atirarVermelhoEsq = new EasyPose2d(15,15,Math.PI/4);
+    public final EasyPose2d atirarVermelhoDir = new EasyPose2d(140,12,Math.toRadians(135));
+    public final EasyPose2d atirarAzulEsq = new EasyPose2d(140,140,-3*Math.PI/4);
+    public final EasyPose2d atirarAzulDir = new EasyPose2d(12,140,-Math.PI/4);
 
     public final EasyPose2d estacionarVermelho = new EasyPose2d(36,24,Math.PI/2);
     public final EasyPose2d estacionarAzul = new EasyPose2d(108,120,-Math.PI/2);
@@ -75,7 +75,7 @@ public class RobotContainer {
         }
         if(this.efetuator.x() || this.efetuator.y()){
             this.lancador.lancar(this.efetuator.x()? rpm:-600).schedule();
-            if (this.lancador.getRPM() >= 1200 && this.lancador.getRPM() <= 1260) {
+            if (this.lancador.getRPM() >= rpm && this.lancador.getRPM() <= 1260) {
                 this.suporte.rodar(1).schedule();
                 this.coletor.coletar(1).schedule();
                 return;
@@ -107,7 +107,6 @@ public class RobotContainer {
     }
     public void seguirLinha(CurvaBezier bezier){
         this.seguidor.seguirLinha(bezier);
-        telemetry.addData("T",bezier.getTaxaDeProgresso());
     }
     public void telemetry(){
         telemetry.addData("RPM",this.lancador.getRPM());
@@ -129,7 +128,7 @@ public class RobotContainer {
         return this.seguidor.atPose(pose,36,36,Math.PI);
     }
     public boolean atPose(EasyPose2d pose){
-        return this.seguidor.atPose(pose,2,2,Math.PI/36);
+        return this.seguidor.atPose(pose,3,3,Math.PI/72);
     }
     public EasyCommand atirar(){
         return this.atirar;

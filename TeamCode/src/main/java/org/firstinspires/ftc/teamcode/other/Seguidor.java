@@ -16,7 +16,7 @@ public class Seguidor {
     private EasyPose2d poseAlvo;
     private EasyPose2d poseAtual;
     private final double kR = 1/Math.PI;
-    private final double lookaheadDistance = 3.0;
+    private final double lookaheadDistance = 1.0;
     private Config config = Config.PARADO;
 
 
@@ -74,11 +74,14 @@ public class Seguidor {
 
         double distancia = distanciaXY(atual, alvo);
 
-        double velocidade = EasyMathFunctions.clamp(distancia * 0.1, 0.1, 0.3);
+        double velocidade = EasyMathFunctions.clamp(distancia * .1, 0.1, 0.4);
 
         this.setPose(alvo, velocidade);
     }
     public EasyCommand update(){
+        if(poseAlvo!=null){
+            this.setPose(poseAlvo,0.7);
+        }
         this.poseAtual = this.localizador.getPose();
         return this.localizador.update();
 
@@ -126,7 +129,7 @@ public class Seguidor {
         int inicio = bezier.getIndiceProgresso();
 
         int fim = Math.min(
-                inicio + 20,
+                inicio + 1,
                 bezier.getQuantidadePontos()-1
         );
 
