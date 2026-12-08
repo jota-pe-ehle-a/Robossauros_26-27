@@ -13,13 +13,13 @@ import dev.easyfamily.EasyStack.subsytem.EasySubsystemBase;
 public class Lancador extends EasySubsystemBase {
     private EasyMotor motor;
     @EasyTunable
-    private EasyFFCoefficients coefficients = new EasyFFCoefficients(0.165,0.1);
+    private EasyFFCoefficients coefficients = new EasyFFCoefficients(0.16,0.0001);
     @Override
     public void init(HardwareMap hardwareMap) {
-        this.motor = new EasyMotor(hardwareMap,"lancador", EasyMotorType.REV_HD_NAKED).floatMode();
+        this.motor = new EasyMotor(hardwareMap,"lancador", EasyMotorType.REV_HD_NAKED).brakeMode();
         this.motor = this.motor.reversed();
-        this.motor.setRPMTolerance(100);
-        this.motor.setVelocityPIDF(0.55,0,0,0.018);
+        this.motor.setVelocityPIDF(0.001,0.001,0,0);
+        this.motor.setVoltageCompensation(true);
         this.motor.setVelocityFF(new EasyFFController(coefficients));
         this.setDefaultCommand(this.lancar(0));
     }
@@ -29,5 +29,8 @@ public class Lancador extends EasySubsystemBase {
     public EasyCommand setPower(double power){return this.run(()->this.motor.setPower(power));}
     public double getRPM(){
         return this.motor.getRPM();
+    }
+    public boolean isBusy(){
+        return this.motor.isMoving();
     }
 }

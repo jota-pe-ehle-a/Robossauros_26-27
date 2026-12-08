@@ -27,14 +27,13 @@ public class TesteAuto extends LinearOpMode {
         pad = new EasyGamepad(gamepad1);
         robo = new RobotContainer(hardwareMap,pad,new EasyGamepad(gamepad2),telemetry);
         robo.setInitialPose(new EasyPose2d(135,60,-Math.PI));
-        EasyCommand atirar = robo.atirar();
         ElapsedTime timer = new ElapsedTime();
         waitForStart();
         timer.startTime();
         boolean reseted = false;
         int i = 0;
         CurvaBezier linha = new CurvaBezier(robo.getPose(),robo.atirarVermelhoDir);
-        CurvaBezier curva = new CurvaBezier(robo.atirarVermelhoDir,robo.estacionarVermelho,new EasyPose2d(72,48,0));
+        CurvaBezier curva = null;
         while (opModeIsActive()){
             robo.update();
             robo.telemetry();
@@ -42,25 +41,32 @@ public class TesteAuto extends LinearOpMode {
             switch (i){
                 case 0:
                     robo.seguirLinha(linha);
-                    if(robo.atPose(new EasyPose2d(robo.atirarVermelhoDir.getX()-5,robo.atirarVermelhoDir.getY(),robo.atirarVermelhoDir.getHeading()))){
+                    if(linha.getTaxaDeProgresso()>=.99){
                         i++;
+                    }
+                    if(robo.getPose().getY()<40){
+                        robo.atirar();
                     }
                     break;
                 case 1:
-                    robo.stop();
                     if(!reseted){
                         timer.reset();
                         reseted = true;
                     }
-                    atirar.schedule();
-                    if(timer.milliseconds() >= 5000){
-                        robo.getScheduler().cancel(atirar);
+                    robo.stop();
+                    robo.atirar();
+                    if(timer.milliseconds() >= 6000){
+                        robo.getScheduler().cancelAll();
                         i++;
                     }
                     break;
                 case 2:
+                    if(curva==null){
+                        curva = new CurvaBezier(robo.getPose(),robo.estacionarVermelho,new EasyPose2d(robo.estacionarVermelho.getX(),robo.estacionarVermelho.getY()+10,robo.estacionarVermelho.getHeading()));
+                        break;
+                    }
                     robo.seguirLinha(curva);
-                    if (robo.atPose(robo.estacionarVermelho)) {
+                    if (curva.getTaxaDeProgresso()>=.99) {
                         robo.stop();
                         i = -1;
                     }
