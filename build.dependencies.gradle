@@ -1,4 +1,5 @@
 repositories {
+    maven { url 'https://repo.dairy.foundation/releases/'}
     mavenCentral()
     google() // Needed for androidx
 }
@@ -15,5 +16,8 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.2.0'
 
     implementation 'io.github.ferreirovskizz:wintechlib:1.2.1'
+
+    implementation 'com.pedropathing:revhub:3.0.2'
+    implementation 'com.pedropathing:tuning:1.0.0'
 }
 

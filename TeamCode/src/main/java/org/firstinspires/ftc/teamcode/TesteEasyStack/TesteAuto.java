@@ -62,7 +62,7 @@ public class TesteAuto extends LinearOpMode {
                     break;
                 case 2:
                     if(curva==null){
-                        curva = new CurvaBezier(robo.getPose(),robo.estacionarVermelho,new EasyPose2d(robo.estacionarVermelho.getX(),robo.estacionarVermelho.getY()+10,robo.estacionarVermelho.getHeading()));
+                        curva = new CurvaBezier(robo.getPose(),robo.estacionarVermelho);
                         break;
                     }
                     robo.seguirLinha(curva);

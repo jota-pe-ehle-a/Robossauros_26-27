@@ -36,7 +36,7 @@ public class RobotContainer {
 
 
     @EasyTunable
-    static int rpm = 350;
+    static int rpm = 400;
 
     public RobotContainer(HardwareMap hardwareMap, EasyGamepad pad1, EasyGamepad pad2, Telemetry telemetry){
         this.seguidor = new Seguidor(hardwareMap);

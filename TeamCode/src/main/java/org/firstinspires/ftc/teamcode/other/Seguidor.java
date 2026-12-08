@@ -15,7 +15,7 @@ public class Seguidor {
     private Chassi chassi;
     private EasyPose2d poseAlvo;
     private EasyPose2d poseAtual;
-    private final double kR = 2/Math.PI;
+    private final double kR = 5/Math.PI;
     private final double lookaheadDistance = 1;
     private Config config = Config.PARADO;
 
