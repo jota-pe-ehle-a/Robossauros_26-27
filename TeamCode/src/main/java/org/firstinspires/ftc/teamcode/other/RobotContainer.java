@@ -133,9 +133,7 @@ public class RobotContainer {
         if (lancador.getRPM()>= rpm-50){
             this.suporte.rodar(1).alongWith(this.coletor.coletar(1)).schedule();
         }
-        if(!atirar.isScheduled()){
-            atirar.schedule();
-        }
+        atirar.schedule();
     }
     public EasyPose2d getPose(){
         return this.seguidor.getPose();
