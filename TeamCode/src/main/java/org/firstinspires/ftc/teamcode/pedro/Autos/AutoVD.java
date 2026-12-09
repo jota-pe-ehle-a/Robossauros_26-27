@@ -33,18 +33,18 @@ public class AutoVD extends LinearOpMode {
     private Follower follower;
     private final PoseFactory factory = PoseFactory.degrees();
 
-    private static final double RPM_ALVO = 400;
+    private static final double RPM_ALVO = 350;
     private static final double RPM_MINIMO = 350;
 
     private static final double TEMPO_ALIMENTACAO = 5.0;
     private static final double TIMEOUT_ACELERACAO = 4.0;
 
-    private final Pose startpose = factory.of(60, 9, 90);
-    private final Pose lancar = factory.of(12, 12, 45);
-    private final Pose frenteDaFlor = factory.of(24, 48, 180);
-    private final Pose dentroDaFlor = factory.of(20, 48, 180);
-    private final Pose lancar2 = factory.of(12, 132, -45);
-    private final Pose estacionamento = factory.of(12, 108, -90);
+    private final Pose startpose = factory.of(60, 10, 90);
+    private final Pose lancar = factory.of(14, 14, 45);
+    private final Pose frenteDaFlor = factory.of(24, 44, 180);
+    private final Pose dentroDaFlor = factory.of(16, 44, 180);
+    private final Pose lancar2 = factory.of(18, 128, -45);
+    private final Pose estacionamento = factory.of(18, 78, -90);
 
     private Path irLancar;
     private Path irParaFlor;
@@ -52,6 +52,11 @@ public class AutoVD extends LinearOpMode {
     private Path sairFlor;
     private Path irLancar2;
     private Path estacionar;
+
+    private Command sleepS(double segundos){
+        ElapsedTime timer = new ElapsedTime();
+        return new CommandBuilder().setStart(()->timer.reset()).setExecute(()->follower.stop()).setDone(()->timer.seconds()>=segundos);
+    }
 
     private void inicializar() {
 
@@ -66,7 +71,9 @@ public class AutoVD extends LinearOpMode {
         suporte.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
+        follower.stop();
         follower.setPose(startpose);
+        follower.update();
 
         criarTrajetorias();
     }
@@ -92,7 +99,6 @@ public class AutoVD extends LinearOpMode {
                 .linear(lancar2, estacionamento);
     }
 
-    // Comando de lançamento
     private Command lancarObjeto() {
 
         ElapsedTime tempoAceleracao = new ElapsedTime();
@@ -131,6 +137,7 @@ public class AutoVD extends LinearOpMode {
                 lancarObjeto(),
                 follow(follower, irParaFlor),
                 follow(follower, pegarFlor),
+                sleepS(2),
                 follow(follower, sairFlor),
                 follow(follower, irLancar2),
                 lancarObjeto(),
