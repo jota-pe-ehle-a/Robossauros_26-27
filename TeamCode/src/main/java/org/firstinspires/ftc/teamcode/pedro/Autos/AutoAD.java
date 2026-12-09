@@ -5,7 +5,6 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -21,6 +20,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.ivy.commands.Commands.*;
+
 
 @Autonomous(name = "Azul Direita")
 public class AutoAD extends LinearOpMode {
@@ -53,14 +54,8 @@ public class AutoAD extends LinearOpMode {
     private Path irLancar2;
     private Path estacionar;
 
-    private Command sleepS(double segundos) {
-
-        ElapsedTime timer = new ElapsedTime();
-
-        return new CommandBuilder()
-                .setStart(() -> timer.reset())
-                .setExecute(() -> follower.stop())
-                .setDone(() -> timer.seconds() >= segundos);
+    private Command sleepS(double segundos){
+        return waitMs(segundos*1000);
     }
 
     private void inicializar() {
@@ -105,54 +100,23 @@ public class AutoAD extends LinearOpMode {
     }
 
     private Command lancarObjeto() {
-
-        ElapsedTime tempoAceleracao = new ElapsedTime();
-        ElapsedTime tempoAlimentacao = new ElapsedTime();
-
-        boolean[] alimentando = {false};
-
-        return new CommandBuilder()
-
-                .setStart(() -> {
-                    alimentando[0] = false;
-                    tempoAceleracao.reset();
-                })
-
-                .setExecute(() -> {
-
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(timer::reset)
+                .setExecute(()-> {
+                    follower.stop();
                     lancador.Lancar(RPM_ALVO);
-
-                    if (lancador.getRPM() >= RPM_MINIMO) {
-
-                        if (!alimentando[0]) {
-                            tempoAlimentacao.reset();
-                            alimentando[0] = true;
-                        }
-
-                        coletor.Coletar(1);
-                        suporte.Rodar(1);
-
-                    } else {
-
-                        coletor.Coletar(0);
-                        suporte.Rodar(0);
-                    }
+                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
+                    suporte.Rodar(1);
+                    coletor.Coletar(1);
                 })
-
-                .setDone(() -> {
-                    return (alimentando[0] &&
-                            tempoAlimentacao.seconds() >= TEMPO_ALIMENTACAO)
-                            ||
-                            (!alimentando[0] &&
-                                    tempoAceleracao.seconds() >= TIMEOUT_ACELERACAO);
-                })
-
+                .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
-
                     lancador.Lancar(0);
-                    coletor.Coletar(0);
                     suporte.Rodar(0);
-                });
+                    coletor.Coletar(0);
+                })
+                .requiring(lancador,suporte,coletor);
     }
 
     private Command lancamento1() {
@@ -184,8 +148,8 @@ public class AutoAD extends LinearOpMode {
 
         inicializar();
 
-        telemetry.addLine("Autonomo Azul Direita");
-        telemetry.addLine("Aguardando inicio...");
+        telemetry.addLine("Autônomo Azul Direita");
+        telemetry.addLine("Aguardando início...");
         telemetry.update();
 
         waitForStart();
