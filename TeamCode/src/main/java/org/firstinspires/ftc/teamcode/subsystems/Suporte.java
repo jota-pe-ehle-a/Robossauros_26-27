@@ -18,6 +18,7 @@ public class Suporte extends EasySubsystemBase {
     public EasyCommand rodar(double potencia){
         return this.run(()->this.subir(potencia));
     }
+    public void Rodar(double potencia){this.motor.setPower(potencia);}
     private void subir(double potencia){
         this.motor.setPower(potencia);
     }

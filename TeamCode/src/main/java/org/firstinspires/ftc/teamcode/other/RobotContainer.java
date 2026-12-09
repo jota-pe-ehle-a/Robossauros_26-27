@@ -36,7 +36,7 @@ public class RobotContainer {
 
 
     @EasyTunable
-    static int rpm = 400;
+    static int rpm = 350;
 
     public RobotContainer(HardwareMap hardwareMap, EasyGamepad pad1, EasyGamepad pad2, Telemetry telemetry){
         this.seguidor = new Seguidor(hardwareMap);
@@ -73,11 +73,11 @@ public class RobotContainer {
         }
         if(this.efetuator.x()){
             this.lancador.lancar(rpm).schedule();
-            if (this.lancador.getRPM() >= rpm-50){
+            if (this.lancador.getRPM() >= rpm){
                 this.suporte.rodar(1).schedule();
                 this.coletor.coletar(1).schedule();
-                return;
             }
+            return;
         }
         else if(this.efetuator.y()){
             this.lancador.lancar(-rpm).schedule();
@@ -130,7 +130,7 @@ public class RobotContainer {
         return this.seguidor.atPose(pose,3,3,Math.PI/72);
     }
     public void atirar(){
-        if (lancador.getRPM()>= rpm-50){
+        if (lancador.getRPM()>= rpm){
             this.suporte.rodar(1).alongWith(this.coletor.coletar(1)).schedule();
         }
         atirar.schedule();

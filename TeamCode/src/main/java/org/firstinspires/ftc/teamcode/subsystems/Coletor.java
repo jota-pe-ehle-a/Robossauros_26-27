@@ -19,6 +19,9 @@ Coletor extends EasySubsystemBase {
     public EasyCommand coletar(double potencia){
         return this.run(()->this.subir(potencia))   ;
     }
+    public void Coletar(double potencia){
+        subir(potencia);
+    }
     private void subir(double potencia){
         this.motor.setPower(this.normalizarPotencia(potencia));
     }
