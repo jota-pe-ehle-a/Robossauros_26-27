@@ -1,5 +1,8 @@
 
-package org.firstinspires.ftc.teamcode.pedro.Autos;
+package org.firstinspires.ftc.teamcode.pedro.autos;
+
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -14,19 +17,17 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static com.pedropathing.ivy.commands.Commands.*;
 
+@Autonomous(name="Azul Esquerda")
+public class AutoAE extends LinearOpMode {
 
-@Autonomous(name = "Azul Direita")
-public class AutoAD extends LinearOpMode {
-
-    // Subsistemas
     private Lancador lancador;
     private Coletor coletor;
     private Suporte suporte;
@@ -40,23 +41,18 @@ public class AutoAD extends LinearOpMode {
     private static final double TEMPO_ALIMENTACAO = 5.0;
     private static final double TIMEOUT_ACELERACAO = 4.0;
 
-    private final Pose startpose = factory.of(84, 134, -90);
-    private final Pose lancar = factory.of(130, 130, -135);
-    private final Pose frenteDaFlor = factory.of(120, 100, 0);
-    private final Pose dentroDaFlor = factory.of(128, 100, 0);
-    private final Pose lancar2 = factory.of(126, 16, 135);
-    private final Pose estacionamento = factory.of(126, 66, 90);
+    private final Pose startpose = factory.of(84, 10, 90);
+    private final Pose ctrl1 = factory.of(84, 29, -180);
+    private final Pose lancar = factory.of(130, 10, 135);
 
-    private Path irLancar;
-    private Path irParaFlor;
-    private Path pegarFlor;
-    private Path sairFlor;
-    private Path irLancar2;
-    private Path estacionar;
+    private final Pose frenteFlor = factory.of(96, 24, -90);
+    private final Pose dentroFlor = factory.of(96, 16, -90);
 
-    private Command sleepS(double segundos){
-        return waitMs(segundos*1000);
-    }
+    private final Pose ctrl2 = factory.of(96, 32, -180);
+    private final Pose estacionamento = factory.of(128, 36, -180);
+
+    private Path irLancar, irParaFlor, pegarFlor, irLancar2, estacionar;
+
 
     private void inicializar() {
 
@@ -71,6 +67,7 @@ public class AutoAD extends LinearOpMode {
         suporte.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
+        follower.localizer.reset();
         follower.stop();
         follower.setPose(startpose);
         follower.update();
@@ -78,45 +75,42 @@ public class AutoAD extends LinearOpMode {
         criarTrajetorias();
     }
 
-    private void criarTrajetorias() {
-
-        irLancar = Paths.line(startpose, lancar)
-                .linear(startpose, lancar);
-
-        irParaFlor = Paths.line(lancar, frenteDaFlor)
-                .linear(lancar, frenteDaFlor);
-
-        pegarFlor = Paths.line(frenteDaFlor, dentroDaFlor)
-                .linear(frenteDaFlor, dentroDaFlor);
-
-        sairFlor = Paths.line(dentroDaFlor, frenteDaFlor)
-                .linear(dentroDaFlor, frenteDaFlor);
-
-        irLancar2 = Paths.line(frenteDaFlor, lancar2)
-                .linear(frenteDaFlor, lancar2);
-
-        estacionar = Paths.line(lancar2, estacionamento)
-                .linear(lancar2, estacionamento);
+    private Command sleepS(double segundos) {
+        return waitMs(segundos * 1000);
     }
 
+    private Armazenamento armazenamento;
+
     private Command lancarObjeto() {
+
         ElapsedTime timer = new ElapsedTime();
+
         return Command.build()
+
                 .setStart(timer::reset)
-                .setExecute(()-> {
+
+                .setExecute(() -> {
+
                     follower.stop();
+
                     lancador.Lancar(RPM_ALVO);
-                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
+
+                    waitUntil(() -> lancador.getRPM() >= RPM_MINIMO);
+
                     suporte.Rodar(1);
                     coletor.Coletar(1);
                 })
-                .setDone(()-> timer.seconds() >= 6)
+
+                .setDone(() -> timer.seconds() >= 6)
+
                 .setEnd(endCondition -> {
+
                     lancador.Lancar(0);
                     suporte.Rodar(0);
                     coletor.Coletar(0);
                 })
-                .requiring(lancador,suporte,coletor);
+
+                .requiring(lancador, suporte, coletor);
     }
 
     private Command lancamento1() {
@@ -133,8 +127,6 @@ public class AutoAD extends LinearOpMode {
 
                 sleepS(2),
 
-                follow(follower, sairFlor),
-
                 follow(follower, irLancar2),
 
                 lancarObjeto(),
@@ -143,13 +135,32 @@ public class AutoAD extends LinearOpMode {
         );
     }
 
+    private void criarTrajetorias() {
+
+        irLancar = Paths.curve(startpose, ctrl1, lancar)
+                .linear(startpose, lancar);
+
+        irParaFlor = Paths.line(lancar, frenteFlor)
+                .linear(lancar, frenteFlor);
+
+        pegarFlor = Paths.line(frenteFlor, dentroFlor)
+                .constant(frenteFlor);
+
+        irLancar2 = Paths.curve(dentroFlor, ctrl2, lancar)
+                .linear(dentroFlor, lancar);
+
+        estacionar = Paths.line(lancar, estacionamento)
+                .linear(lancar, estacionamento);
+    }
+
     @Override
     public void runOpMode() throws InterruptedException {
 
         inicializar();
+        armazenamento = new Armazenamento(hardwareMap.appContext);
 
-        telemetry.addLine("Autônomo Azul Direita");
-        telemetry.addLine("Aguardando início...");
+        telemetry.addLine("Autonomo Azul Esquerdo");
+        telemetry.addLine("Aguardando inicio...");
         telemetry.update();
 
         waitForStart();
@@ -170,7 +181,7 @@ public class AutoAD extends LinearOpMode {
         lancador.Lancar(0);
         coletor.Coletar(0);
         suporte.Rodar(0);
-
+        armazenamento.salvarPose(follower.pose());
         Scheduler.reset();
     }
 }

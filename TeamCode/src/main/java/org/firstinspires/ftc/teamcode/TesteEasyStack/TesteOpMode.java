@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.TesteEasyStack;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.other.Chave;
@@ -10,6 +11,7 @@ import dev.easyfamily.EasyStack.geometry.EasyPose2d;
 import dev.easyfamily.EasyStack.license.EasyLicense;
 import dev.easyfamily.EasyStack.opmode.EasyOpMode;
 
+@Disabled
 @TeleOp(name = "Teste OpMode")
 public class TesteOpMode extends EasyOpMode {
     RobotContainer robotContainer;

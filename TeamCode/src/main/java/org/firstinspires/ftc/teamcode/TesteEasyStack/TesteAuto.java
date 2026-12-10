@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.TesteEasyStack;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -16,6 +17,7 @@ import dev.easyfamily.EasyStack.license.EasyLicense;
 import dev.easyfamily.EasyStack.trajectory.EasyTrajectoryConfig;
 import dev.easyfamily.EasyStack.trajectory.EasyTrajectoryGenerator;
 
+@Disabled
 @Autonomous(name = "Autônomo Vemelho Direito")
 public class TesteAuto extends LinearOpMode {
     private EasyGamepad pad;

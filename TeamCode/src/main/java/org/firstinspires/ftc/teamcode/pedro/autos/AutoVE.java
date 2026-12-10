@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro.Autos;
+package org.firstinspires.ftc.teamcode.pedro.autos;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
@@ -15,10 +15,11 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
-import static com.pedropathing.ivy.commands.Commands.*;
+
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -71,6 +72,7 @@ public class AutoVE extends LinearOpMode {
     private Command sleepS(double segundos){
         return waitMs(segundos*1000);
     }
+    private Armazenamento armazenamento;
     private Command lancarObjeto() {
         ElapsedTime timer = new ElapsedTime();
         return Command.build()
@@ -122,7 +124,7 @@ public class AutoVE extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         inicializar();
-
+        armazenamento = new Armazenamento(hardwareMap.appContext);
         telemetry.addLine("Autônomo Vermelho Esquerdo");
         telemetry.addLine("Aguardando início...");
         telemetry.update();
@@ -145,7 +147,7 @@ public class AutoVE extends LinearOpMode {
         lancador.Lancar(0);
         coletor.Coletar(0);
         suporte.Rodar(0);
-
+        armazenamento.salvarPose(follower.pose());
         Scheduler.reset();
     }
 }

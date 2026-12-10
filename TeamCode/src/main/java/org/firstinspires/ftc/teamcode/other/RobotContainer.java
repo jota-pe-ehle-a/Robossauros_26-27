@@ -14,6 +14,8 @@ import dev.easyfamily.EasyStack.dashboard.EasyTunable;
 import dev.easyfamily.EasyStack.gamepad.EasyGamepad;
 import dev.easyfamily.EasyStack.geometry.EasyPose2d;
 import dev.easyfamily.EasyStack.dashboard.EasyDash;
+import dev.easyfamily.EasyStack.util.EasyEdgeDetector;
+import dev.easyfamily.EasyStack.util.EasyMovingAverageFilter;
 
 public class RobotContainer {
     private final Coletor coletor;
@@ -33,6 +35,11 @@ public class RobotContainer {
 
     public final EasyPose2d estacionarVermelho = new EasyPose2d(36,12,Math.PI/2);
     public final EasyPose2d estacionarAzul = new EasyPose2d(108,132,-Math.PI/2);
+
+    private final EasyEdgeDetector detector = new EasyEdgeDetector();
+    private final EasyMovingAverageFilter filter = new EasyMovingAverageFilter(5);
+
+    private double lastRPM, ultimoLancamento;
 
 
     @EasyTunable
@@ -97,10 +104,17 @@ public class RobotContainer {
         this.seguidor.seguirTeleOp(this.driver);
     }
     public void update(){
+        detector.update(filter.calculate(this.lancador.getRPM())>this.lastRPM);
         seguidor.update().schedule();
         this.scheduler.run();
+        if(detector.falling()){
+            this.ultimoLancamento = lastRPM;
+        }
+        this.lastRPM = filter.calculate(this.lancador.getRPM());
     }
     public void startTeleOp(){
+        this.lastRPM = filter.calculate(this.lancador.getRPM());
+        this.ultimoLancamento = this.lastRPM;
         this.seguidor.startTeleOp();
     }
     public void seguirLinha(CurvaBezier bezier){
@@ -108,7 +122,6 @@ public class RobotContainer {
         telemetry.addData("Porcentagem",bezier.getTaxaDeProgresso()*100+"%");
     }
     public void telemetry(){
-        telemetry.addData("RPM",this.lancador.getRPM());
         EasyDash.tunables(RobotContainer.class);
         EasyDash.put("Velocidade(ticks/s): ",this.lancador.getRPM());
         EasyDash.pose(this.normalizarPoseDash(this.getPose()));
@@ -117,6 +130,7 @@ public class RobotContainer {
         telemetry.addData("Área Atirar Azul Direito",this.verificarPoseAtirar(atirarAzulDir));
         telemetry.addData("Área Atirar Azul Esquerdo",this.verificarPoseAtirar(atirarAzulEsq));
         telemetry.addData("Pose",this.getPose());
+        telemetry.addData("Ultimo Lancamento",ultimoLancamento);
         EasyDash.tick();
         telemetry.update();
     }

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.TesteEasyStack;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -11,6 +12,7 @@ import dev.easyfamily.EasyStack.gamepad.EasyGamepad;
 import dev.easyfamily.EasyStack.geometry.EasyPose2d;
 import dev.easyfamily.EasyStack.license.EasyLicense;
 
+@Disabled
 @TeleOp(name = "EasyStack Teste de Movimentação")
 public class TesteES extends LinearOpMode {
     @Override

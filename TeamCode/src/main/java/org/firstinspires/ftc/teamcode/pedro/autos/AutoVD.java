@@ -1,8 +1,5 @@
 
-package org.firstinspires.ftc.teamcode.pedro.Autos;
-
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
+package org.firstinspires.ftc.teamcode.pedro.autos;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -17,16 +14,18 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 
-import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous(name="Azul Esquerda")
-public class AutoAE extends LinearOpMode {
+@Autonomous(name = "Vermelho Direita")
+public class AutoVD extends LinearOpMode {
 
     private Lancador lancador;
     private Coletor coletor;
@@ -41,21 +40,25 @@ public class AutoAE extends LinearOpMode {
     private static final double TEMPO_ALIMENTACAO = 5.0;
     private static final double TIMEOUT_ACELERACAO = 4.0;
 
-    // Poses rotacionadas em 180 graus
-    // Ângulos entre -180 e 180 graus
+    private final Pose startpose = factory.of(60, 10, 90);
+    private final Pose lancar = factory.of(14, 14, 45);
+    private final Pose frenteDaFlor = factory.of(24, 44, 180);
+    private final Pose dentroDaFlor = factory.of(16, 44, 180);
+    private final Pose lancar2 = factory.of(18, 128, -45);
+    private final Pose estacionamento = factory.of(18, 78, -90);
 
-    private final Pose startpose = factory.of(84, 10, 90);
-    private final Pose ctrl1 = factory.of(84, 29, -180);
-    private final Pose lancar = factory.of(130, 10, 135);
+    private Path irLancar;
+    private Path irParaFlor;
+    private Path pegarFlor;
+    private Path sairFlor;
+    private Path irLancar2;
+    private Path estacionar;
 
-    private final Pose frenteFlor = factory.of(96, 24, -90);
-    private final Pose dentroFlor = factory.of(96, 16, -90);
+    private Command sleepS(double segundos){
+        return waitMs(segundos*1000);
+    }
 
-    private final Pose ctrl2 = factory.of(96, 32, -180);
-    private final Pose estacionamento = factory.of(128, 36, -180);
-
-    private Path irLancar, irParaFlor, pegarFlor, irLancar2, estacionar;
-
+    private Armazenamento armazenamento;
 
     private void inicializar() {
 
@@ -70,7 +73,6 @@ public class AutoAE extends LinearOpMode {
         suporte.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
-
         follower.stop();
         follower.setPose(startpose);
         follower.update();
@@ -78,110 +80,86 @@ public class AutoAE extends LinearOpMode {
         criarTrajetorias();
     }
 
-    private Command sleepS(double segundos) {
-        return waitMs(segundos * 1000);
+    private void criarTrajetorias() {
+
+        irLancar = Paths.line(startpose, lancar)
+                .linear(startpose, lancar);
+
+        irParaFlor = Paths.line(lancar, frenteDaFlor)
+                .linear(lancar, frenteDaFlor);
+
+        pegarFlor = Paths.line(frenteDaFlor, dentroDaFlor)
+                .linear(frenteDaFlor, dentroDaFlor);
+
+        sairFlor = Paths.line(dentroDaFlor, frenteDaFlor)
+                .linear(dentroDaFlor, frenteDaFlor);
+
+        irLancar2 = Paths.line(frenteDaFlor, lancar2)
+                .linear(frenteDaFlor, lancar2);
+
+        estacionar = Paths.line(lancar2, estacionamento)
+                .linear(lancar2, estacionamento);
     }
 
     private Command lancarObjeto() {
-
         ElapsedTime timer = new ElapsedTime();
-
         return Command.build()
-
                 .setStart(timer::reset)
-
-                .setExecute(() -> {
-
+                .setExecute(()-> {
                     follower.stop();
-
                     lancador.Lancar(RPM_ALVO);
-
-                    waitUntil(() -> lancador.getRPM() >= RPM_MINIMO);
-
+                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
                     suporte.Rodar(1);
                     coletor.Coletar(1);
                 })
-
-                .setDone(() -> timer.seconds() >= 6)
-
+                .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
-
                     lancador.Lancar(0);
                     suporte.Rodar(0);
                     coletor.Coletar(0);
                 })
-
-                .requiring(lancador, suporte, coletor);
+                .requiring(lancador,suporte,coletor);
     }
 
     private Command lancamento1() {
 
         return sequential(
-
                 follow(follower, irLancar),
-
                 lancarObjeto(),
-
                 follow(follower, irParaFlor),
-
                 follow(follower, pegarFlor),
-
                 sleepS(2),
-
+                follow(follower, sairFlor),
                 follow(follower, irLancar2),
-
                 lancarObjeto(),
-
                 follow(follower, estacionar)
         );
     }
 
-    private void criarTrajetorias() {
-
-        irLancar = Paths.curve(startpose, ctrl1, lancar)
-                .linear(startpose, lancar);
-
-        irParaFlor = Paths.line(lancar, frenteFlor)
-                .linear(lancar, frenteFlor);
-
-        pegarFlor = Paths.line(frenteFlor, dentroFlor)
-                .constant(frenteFlor);
-
-        irLancar2 = Paths.curve(dentroFlor, ctrl2, lancar)
-                .linear(dentroFlor, lancar);
-
-        estacionar = Paths.line(lancar, estacionamento)
-                .linear(lancar, estacionamento);
-    }
-
     @Override
     public void runOpMode() throws InterruptedException {
-
         inicializar();
-
-        telemetry.addLine("Autonomo Azul Esquerdo");
-        telemetry.addLine("Aguardando inicio...");
+        armazenamento = new Armazenamento(hardwareMap.appContext);
+        telemetry.addLine("Autônomo Vermelho Direita");
+        telemetry.addLine("Aguardando início...");
         telemetry.update();
 
         waitForStart();
-
         Scheduler.schedule(lancamento1());
 
         while (opModeIsActive()) {
-
             follower.update();
             Scheduler.execute();
 
             telemetry.addData("RPM", lancador.getRPM());
             telemetry.addData("Seguindo caminho", follower.following());
-
             telemetry.update();
         }
 
         lancador.Lancar(0);
         coletor.Coletar(0);
         suporte.Rodar(0);
-
+        armazenamento.salvarPose(follower.pose());
         Scheduler.reset();
     }
 }
