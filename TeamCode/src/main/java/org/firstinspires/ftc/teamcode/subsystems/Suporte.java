@@ -13,7 +13,6 @@ public class Suporte extends EasySubsystemBase {
     @Override
     public void init(HardwareMap hardwareMap) {
         this.motor = new EasyMotor(hardwareMap,"apoio", EasyMotorType.REV_CORE_HEX).brakeMode().setDeadband(0.05).reversed();
-        this.setDefaultCommand(this.run(()->subir(0)));
     }
     public EasyCommand rodar(double potencia){
         return this.run(()->this.subir(potencia));

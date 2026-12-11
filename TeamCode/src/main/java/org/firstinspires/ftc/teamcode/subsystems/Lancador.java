@@ -23,7 +23,6 @@ public class Lancador extends EasySubsystemBase {
         this.motor.setVelocityPIDF(0.0015,0.001,0,0);
         this.motor.setVoltageCompensation(true);
         this.motor.setVelocityFF(new EasyFFController(coefficients));
-        this.setDefaultCommand(this.lancar(0));
     }
     public EasyCommand lancar(double rpm){
         return this.run(()->this.motor.setRPM(rpm));

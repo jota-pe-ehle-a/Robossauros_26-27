@@ -39,7 +39,7 @@ public class Robot {
     private boolean autoTargetEnabled = true;
 
     @EasyTunable
-    private static double RPM_ALVO = 250;
+    private static double RPM_ALVO = 200;
 
     public Robot(HardwareMap hardwareMap,Pose poseInicial, Gamepad driver, Gamepad controller){
         if(Objects.equals(poseInicial,new Pose(0,0,0))){
@@ -106,7 +106,7 @@ public class Robot {
             this.suporte.Rodar(0);
         }
         if (controller.a || controller.b) {
-            this.coletor.Coletar(controller.a? .8:-.4);
+            this.coletor.Coletar(controller.a? 1:-.5);
         } else {
             this.coletor.Coletar(0);
         }

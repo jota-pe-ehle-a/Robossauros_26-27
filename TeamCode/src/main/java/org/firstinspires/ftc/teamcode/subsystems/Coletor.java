@@ -14,7 +14,6 @@ Coletor extends EasySubsystemBase {
     @Override
     public void init(HardwareMap hardwareMap) {
         this.motor = new EasyMotor(hardwareMap,"coletor", EasyMotorType.REV_HD_NAKED).brakeMode().reversed();
-        this.setDefaultCommand(this.coletar(0.0));
     }
     public EasyCommand coletar(double potencia){
         return this.run(()->this.subir(potencia))   ;
