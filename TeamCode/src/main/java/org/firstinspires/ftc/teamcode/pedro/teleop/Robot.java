@@ -19,6 +19,9 @@ import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 
 import java.util.Objects;
 
+import dev.easyfamily.EasyStack.dashboard.EasyDash;
+import dev.easyfamily.EasyStack.dashboard.EasyTunable;
+
 public class Robot {
     private final Lancador lancador;
     private final Coletor coletor;
@@ -35,7 +38,8 @@ public class Robot {
 
     private boolean autoTargetEnabled = true;
 
-    private final double RPM_ALVO = 185;
+    @EasyTunable
+    private static double RPM_ALVO = 250;
 
     public Robot(HardwareMap hardwareMap,Pose poseInicial, Gamepad driver, Gamepad controller){
         if(Objects.equals(poseInicial,new Pose(0,0,0))){
@@ -108,9 +112,12 @@ public class Robot {
         }
 
         if(!follower.following()){
-            this.follower.manual(driver.left_stick_y,driver.left_stick_x,driver.right_stick_x);
+            this.follower.manual(-driver.left_stick_y,-driver.left_stick_x,-driver.right_stick_x);
         }
         this.follower.update();
+        EasyDash.tunables(Robot.class);
+        EasyDash.put("Alvo",RPM_ALVO);
+        EasyDash.put("RPM ",lancador.getRPM());
         Scheduler.execute();
     }
     private boolean atPose(Pose pose, double toleranciaX, double toleranciaY){

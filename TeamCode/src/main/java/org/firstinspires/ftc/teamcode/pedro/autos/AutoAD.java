@@ -27,7 +27,6 @@ import static com.pedropathing.ivy.commands.Commands.*;
 @Autonomous(name = "Azul Direita")
 public class AutoAD extends LinearOpMode {
 
-    // Subsistemas
     private Lancador lancador;
     private Coletor coletor;
     private Suporte suporte;
@@ -37,9 +36,6 @@ public class AutoAD extends LinearOpMode {
 
     private static final double RPM_ALVO = 350;
     private static final double RPM_MINIMO = 350;
-
-    private static final double TEMPO_ALIMENTACAO = 5.0;
-    private static final double TIMEOUT_ACELERACAO = 4.0;
 
     private final Pose startpose = factory.of(84, 134, -90);
     private final Pose lancar = factory.of(130, 130, -135);
@@ -109,9 +105,10 @@ public class AutoAD extends LinearOpMode {
                 .setExecute(()-> {
                     follower.stop();
                     lancador.Lancar(RPM_ALVO);
-                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
-                    suporte.Rodar(1);
-                    coletor.Coletar(1);
+                    if(lancador.getRPM()>=RPM_MINIMO) {
+                        suporte.Rodar(1);
+                        coletor.Coletar(1);
+                    }
                 })
                 .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {

@@ -20,7 +20,7 @@ public class Lancador extends EasySubsystemBase {
     public void init(HardwareMap hardwareMap) {
         this.motor = new EasyMotor(hardwareMap,"lancador", EasyMotorType.REV_HD_NAKED).brakeMode();
         this.motor = this.motor.reversed();
-        this.motor.setVelocityPIDF(0.001,0.0005,0,0);
+        this.motor.setVelocityPIDF(0.0015,0.001,0,0);
         this.motor.setVoltageCompensation(true);
         this.motor.setVelocityFF(new EasyFFController(coefficients));
         this.setDefaultCommand(this.lancar(0));

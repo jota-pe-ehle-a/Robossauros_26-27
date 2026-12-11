@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro.autos;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -36,9 +35,6 @@ public class AutoVE extends LinearOpMode {
     private static final double RPM_ALVO = 350;
     private static final double RPM_MINIMO = 350;
 
-    private static final double TEMPO_ALIMENTACAO = 5.0;
-    private static final double TIMEOUT_ACELERACAO = 4.0;
-
     private final Pose startpose = factory.of(60,134,-90);
     private final Pose ctrl1 = factory.of(60,115,0);
     private final Pose lancar = factory.of(14,134,-45);
@@ -63,7 +59,7 @@ public class AutoVE extends LinearOpMode {
         suporte.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
-        follower.stop();
+        follower.localizer.reset();
         follower.setPose(startpose);
         follower.update();
 
@@ -80,9 +76,10 @@ public class AutoVE extends LinearOpMode {
                 .setExecute(()-> {
                     follower.stop();
                     lancador.Lancar(RPM_ALVO);
-                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
-                    suporte.Rodar(1);
-                    coletor.Coletar(1);
+                    if(lancador.getRPM()>=RPM_MINIMO) {
+                        suporte.Rodar(1);
+                        coletor.Coletar(1);
+                    }
                 })
                 .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {

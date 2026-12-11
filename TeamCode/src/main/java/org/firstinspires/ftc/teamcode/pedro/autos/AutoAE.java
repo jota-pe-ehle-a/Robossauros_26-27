@@ -2,7 +2,6 @@
 package org.firstinspires.ftc.teamcode.pedro.autos;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -36,20 +35,17 @@ public class AutoAE extends LinearOpMode {
     private final PoseFactory factory = PoseFactory.degrees();
 
     private static final double RPM_ALVO = 350;
-    private static final double RPM_MINIMO = 350;
-
-    private static final double TEMPO_ALIMENTACAO = 5.0;
-    private static final double TIMEOUT_ACELERACAO = 4.0;
+    private static final double RPM_MINIMO = 250;
 
     private final Pose startpose = factory.of(84, 10, 90);
-    private final Pose ctrl1 = factory.of(84, 29, -180);
-    private final Pose lancar = factory.of(130, 10, 135);
+    private final Pose ctrl1 = factory.of(84, 29, 0);
+    private final Pose lancar = factory.of(127.5, 10, 135);
 
     private final Pose frenteFlor = factory.of(96, 24, -90);
-    private final Pose dentroFlor = factory.of(96, 16, -90);
+    private final Pose dentroFlor = factory.of(96, 14, -90);
 
-    private final Pose ctrl2 = factory.of(96, 32, -180);
-    private final Pose estacionamento = factory.of(128, 36, -180);
+    private final Pose ctrl2 = factory.of(96, 32, 0);
+    private final Pose estacionamento = factory.of(128, 36, 180);
 
     private Path irLancar, irParaFlor, pegarFlor, irLancar2, estacionar;
 
@@ -68,7 +64,6 @@ public class AutoAE extends LinearOpMode {
 
         follower = Constants.create(hardwareMap);
         follower.localizer.reset();
-        follower.stop();
         follower.setPose(startpose);
         follower.update();
 
@@ -82,35 +77,24 @@ public class AutoAE extends LinearOpMode {
     private Armazenamento armazenamento;
 
     private Command lancarObjeto() {
-
         ElapsedTime timer = new ElapsedTime();
-
         return Command.build()
-
                 .setStart(timer::reset)
-
-                .setExecute(() -> {
-
+                .setExecute(()-> {
                     follower.stop();
-
                     lancador.Lancar(RPM_ALVO);
-
-                    waitUntil(() -> lancador.getRPM() >= RPM_MINIMO);
-
-                    suporte.Rodar(1);
-                    coletor.Coletar(1);
+                    if(lancador.getRPM() >= RPM_MINIMO) {
+                        suporte.Rodar(1);
+                        coletor.Coletar(1);
+                    }
                 })
-
-                .setDone(() -> timer.seconds() >= 6)
-
+                .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
-
                     lancador.Lancar(0);
                     suporte.Rodar(0);
                     coletor.Coletar(0);
                 })
-
-                .requiring(lancador, suporte, coletor);
+                .requiring(lancador,suporte,coletor);
     }
 
     private Command lancamento1() {
@@ -125,7 +109,7 @@ public class AutoAE extends LinearOpMode {
 
                 follow(follower, pegarFlor),
 
-                sleepS(2),
+                sleepS(1.5),
 
                 follow(follower, irLancar2),
 

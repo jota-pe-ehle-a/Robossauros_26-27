@@ -35,16 +35,13 @@ public class AutoVD extends LinearOpMode {
     private final PoseFactory factory = PoseFactory.degrees();
 
     private static final double RPM_ALVO = 350;
-    private static final double RPM_MINIMO = 350;
-
-    private static final double TEMPO_ALIMENTACAO = 5.0;
-    private static final double TIMEOUT_ACELERACAO = 4.0;
+    private static final double RPM_MINIMO = 250;
 
     private final Pose startpose = factory.of(60, 10, 90);
-    private final Pose lancar = factory.of(14, 14, 45);
+    private final Pose lancar = factory.of(24, 24, 45);
     private final Pose frenteDaFlor = factory.of(24, 44, 180);
-    private final Pose dentroDaFlor = factory.of(16, 44, 180);
-    private final Pose lancar2 = factory.of(18, 128, -45);
+    private final Pose dentroDaFlor = factory.of(14, 44, 180);
+    private final Pose lancar2 = factory.of(24, 128, -45);
     private final Pose estacionamento = factory.of(18, 78, -90);
 
     private Path irLancar;
@@ -73,7 +70,7 @@ public class AutoVD extends LinearOpMode {
         suporte.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
-        follower.stop();
+        follower.localizer.reset();
         follower.setPose(startpose);
         follower.update();
 
@@ -108,9 +105,10 @@ public class AutoVD extends LinearOpMode {
                 .setExecute(()-> {
                     follower.stop();
                     lancador.Lancar(RPM_ALVO);
-                    waitUntil(()->lancador.getRPM()>=RPM_MINIMO);
-                    suporte.Rodar(1);
-                    coletor.Coletar(1);
+                    if(lancador.getRPM() >= RPM_MINIMO) {
+                        suporte.Rodar(1);
+                        coletor.Coletar(1);
+                    }
                 })
                 .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
@@ -128,7 +126,7 @@ public class AutoVD extends LinearOpMode {
                 lancarObjeto(),
                 follow(follower, irParaFlor),
                 follow(follower, pegarFlor),
-                sleepS(2),
+                sleepS(1.5),
                 follow(follower, sairFlor),
                 follow(follower, irLancar2),
                 lancarObjeto(),
