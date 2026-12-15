@@ -13,7 +13,9 @@ import dev.easyfamily.EasyStack.util.EasyMovingAverageFilter;
 
 public class Lancador extends EasySubsystemBase {
     private EasyMotor motor;
-    private EasyMovingAverageFilter filter = new EasyMovingAverageFilter(15);
+    private double RPM_ALVO = 210;
+    private double RPM_MINIMO = 185;
+    private EasyMovingAverageFilter filter = new EasyMovingAverageFilter(25);
     @EasyTunable
     private EasyFFCoefficients coefficients = new EasyFFCoefficients(0.16,0.0001);
     @Override
@@ -27,14 +29,27 @@ public class Lancador extends EasySubsystemBase {
     public EasyCommand lancar(double rpm){
         return this.run(()->this.motor.setRPM(rpm));
     }
-    public void Lancar(double rpm){
-        this.motor.setRPM(rpm);
+    public void Lancar(){
+        this.motor.setRPM(RPM_ALVO);
     }
-    public EasyCommand setPower(double power){return this.run(()->this.motor.setPower(power));}
+    public void Lancar(boolean aoContrario){
+        if(aoContrario){
+            this.motor.setRPM(-100);
+        }
+        else {
+            this.Lancar();
+        }
+    }
     public double getRPM(){
         return this.filter.calculate(this.motor.getRPM());
     }
+    public boolean daPraLancar(){
+        return this.getRPM() >= RPM_MINIMO;
+    }
     public boolean isBusy(){
         return this.motor.isMoving();
+    }
+    public void parar(){
+        this.motor.setPower(0);
     }
 }

@@ -18,11 +18,14 @@ import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
+import org.firstinspires.ftc.teamcode.subsystems.Torreta;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import dev.easyfamily.EasyStack.Commands.EasyCommandScheduler;
 
 @Autonomous(name = "Vermelho Direita")
 public class AutoVD extends LinearOpMode {
@@ -30,19 +33,20 @@ public class AutoVD extends LinearOpMode {
     private Lancador lancador;
     private Coletor coletor;
     private Suporte suporte;
+    private Torreta torreta;
 
     private Follower follower;
     private final PoseFactory factory = PoseFactory.degrees();
 
-    private static final double RPM_ALVO = 350;
-    private static final double RPM_MINIMO = 250;
+    private static final double RPM_ALVO = 210;
+    private static final double RPM_MINIMO = 185;
 
     private final Pose startpose = factory.of(60, 10, 90);
-    private final Pose lancar = factory.of(24, 24, 45);
+    private final Pose lancar = factory.of(21, 21, -135);
     private final Pose frenteDaFlor = factory.of(24, 44, 180);
     private final Pose dentroDaFlor = factory.of(14, 44, 180);
-    private final Pose lancar2 = factory.of(24, 128, -45);
-    private final Pose estacionamento = factory.of(18, 78, -90);
+    private final Pose lancar2 = factory.of(21, 131, 135);
+    private final Pose estacionamento = factory.of(18, 78, 0);
 
     private Path irLancar;
     private Path irParaFlor;
@@ -64,10 +68,13 @@ public class AutoVD extends LinearOpMode {
         lancador = new Lancador();
         coletor = new Coletor();
         suporte = new Suporte();
+        torreta = new Torreta();
 
         lancador.init(hardwareMap);
         coletor.init(hardwareMap);
         suporte.init(hardwareMap);
+        torreta.init(hardwareMap);
+        torreta.resetarEncoder();
 
         follower = Constants.create(hardwareMap);
         follower.localizer.reset();
@@ -104,15 +111,18 @@ public class AutoVD extends LinearOpMode {
                 .setStart(timer::reset)
                 .setExecute(()-> {
                     follower.stop();
-                    lancador.Lancar(RPM_ALVO);
-                    if(lancador.getRPM() >= RPM_MINIMO) {
+                    lancador.Lancar();
+                    if(lancador.daPraLancar()) {
                         suporte.Rodar(1);
                         coletor.Coletar(1);
+                    } else {
+                        suporte.Rodar(0);
+                        coletor.Coletar(0);
                     }
                 })
                 .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
-                    lancador.Lancar(0);
+                    lancador.parar();
                     suporte.Rodar(0);
                     coletor.Coletar(0);
                 })
@@ -138,9 +148,6 @@ public class AutoVD extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         inicializar();
         armazenamento = new Armazenamento(hardwareMap.appContext);
-        telemetry.addLine("Autônomo Vermelho Direita");
-        telemetry.addLine("Aguardando início...");
-        telemetry.update();
 
         waitForStart();
         Scheduler.schedule(lancamento1());
@@ -148,13 +155,14 @@ public class AutoVD extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+            torreta.update();
 
             telemetry.addData("RPM", lancador.getRPM());
             telemetry.addData("Seguindo caminho", follower.following());
             telemetry.update();
         }
 
-        lancador.Lancar(0);
+        lancador.parar();
         coletor.Coletar(0);
         suporte.Rodar(0);
         armazenamento.salvarPose(follower.pose());

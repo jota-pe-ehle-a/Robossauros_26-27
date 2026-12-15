@@ -12,13 +12,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import static com.pedropathing.ivy.pedro.PedroCommands.*;
 
+import org.firstinspires.ftc.robotcore.external.stream.CameraStreamSource;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
+import org.firstinspires.ftc.teamcode.subsystems.Torreta;
 
 import java.util.Objects;
 
+import dev.easyfamily.EasyStack.Commands.EasyCommandScheduler;
 import dev.easyfamily.EasyStack.dashboard.EasyDash;
 import dev.easyfamily.EasyStack.dashboard.EasyTunable;
 
@@ -26,6 +29,7 @@ public class Robot {
     private final Lancador lancador;
     private final Coletor coletor;
     private final Suporte suporte;
+    private final Torreta torreta;
 
     private final Follower follower;
     private final PoseFactory factory = PoseFactory.degrees();
@@ -36,7 +40,7 @@ public class Robot {
     private final Pose atirarAzulDireita      = factory.of(130,130,-135);
     private final Pose atirarAzulEsquerda     = factory.of(130,10,135);
 
-    private boolean autoTargetEnabled = true;
+    private boolean autoTargetEnabled = false;
 
     @EasyTunable
     private static double RPM_ALVO = 200;
@@ -53,6 +57,10 @@ public class Robot {
 
         this.suporte = new Suporte();
         this.suporte.init(hardwareMap);
+
+        this.torreta = new Torreta();
+        this.torreta.init(hardwareMap);
+        this.torreta.resetarEncoder();
 
         this.follower = Constants.create(hardwareMap);
         this.follower.setPose(poseInicial);
@@ -74,31 +82,31 @@ public class Robot {
         this.follower.stop();
     }
     public void update(){
-        if(driver.aWasPressed() && this.atPoseAtirar() && autoTargetEnabled){
-            this.follower.stop();
-            Pose inicio = this.getPose();
-            Path path = null;
-            if(this.atPose(atirarAzulDireita,24,24)){
-                path = Paths.line(inicio,atirarAzulDireita).linear(inicio,atirarAzulDireita);
-            }
-            else if(this.atPose(atirarAzulEsquerda,24,24)){
-                path = Paths.line(inicio,atirarAzulEsquerda).linear(inicio,atirarAzulEsquerda);
-            }
-            else if(this.atPose(atirarVermelhoEsquerda,24,24)){
-                path = Paths.line(inicio,atirarVermelhoEsquerda).linear(inicio,atirarVermelhoEsquerda);
-            }
-            else if(this.atPose(atirarVermelhoDireita,24,24)){
-                path = Paths.line(inicio,atirarVermelhoDireita).linear(inicio,atirarVermelhoDireita);
-            }
-            if (path != null){
-                Scheduler.schedule(follow(this.follower,path));
-            }
-        }
+//        if(driver.aWasPressed() && this.atPoseAtirar() && autoTargetEnabled){
+//            this.follower.stop();
+//            Pose inicio = this.getPose();
+//            Path path = null;
+//            if(this.atPose(atirarAzulDireita,24,24)){
+//                path = Paths.line(inicio,atirarAzulDireita).linear(inicio,atirarAzulDireita);
+//            }
+//            else if(this.atPose(atirarAzulEsquerda,24,24)){
+//                path = Paths.line(inicio,atirarAzulEsquerda).linear(inicio,atirarAzulEsquerda);
+//            }
+//            else if(this.atPose(atirarVermelhoEsquerda,24,24)){
+//                path = Paths.line(inicio,atirarVermelhoEsquerda).linear(inicio,atirarVermelhoEsquerda);
+//            }
+//            else if(this.atPose(atirarVermelhoDireita,24,24)){
+//                path = Paths.line(inicio,atirarVermelhoDireita).linear(inicio,atirarVermelhoDireita);
+//            }
+//            if (path != null){
+//                Scheduler.schedule(follow(this.follower,path));
+//            }
+//        }
 
         if (controller.x || controller.y) {
-            this.lancador.Lancar(this.controller.x?RPM_ALVO:-100);
+            this.lancador.Lancar();
         } else {
-            this.lancador.Lancar(0);
+            this.lancador.Lancar(true);
         }
         if (controller.right_bumper || controller.left_bumper) {
             this.suporte.Rodar(controller.right_bumper?1:-1);
@@ -115,9 +123,11 @@ public class Robot {
             this.follower.manual(-driver.left_stick_y,-driver.left_stick_x,-driver.right_stick_x);
         }
         this.follower.update();
+        this.torreta.update();
         EasyDash.tunables(Robot.class);
         EasyDash.put("Alvo",RPM_ALVO);
         EasyDash.put("RPM ",lancador.getRPM());
+        EasyDash.camera("Webcam1", torreta.source());
         Scheduler.execute();
     }
     private boolean atPose(Pose pose, double toleranciaX, double toleranciaY){

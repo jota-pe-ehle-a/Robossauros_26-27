@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
+import org.firstinspires.ftc.teamcode.subsystems.Torreta;
 
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -28,6 +29,7 @@ public class AutoVE extends LinearOpMode {
     private Lancador lancador;
     private Coletor coletor;
     private Suporte suporte;
+    private Torreta torreta;
 
     private Follower follower;
     private final PoseFactory factory = PoseFactory.degrees();
@@ -53,10 +55,13 @@ public class AutoVE extends LinearOpMode {
         lancador = new Lancador();
         coletor = new Coletor();
         suporte = new Suporte();
+        torreta = new Torreta();
 
         lancador.init(hardwareMap);
         coletor.init(hardwareMap);
         suporte.init(hardwareMap);
+        torreta.init(hardwareMap);
+        torreta.resetarEncoder();
 
         follower = Constants.create(hardwareMap);
         follower.localizer.reset();
@@ -75,15 +80,15 @@ public class AutoVE extends LinearOpMode {
                 .setStart(timer::reset)
                 .setExecute(()-> {
                     follower.stop();
-                    lancador.Lancar(RPM_ALVO);
-                    if(lancador.getRPM()>=RPM_MINIMO) {
+                    lancador.Lancar();
+                    if(lancador.daPraLancar()) {
                         suporte.Rodar(1);
                         coletor.Coletar(1);
                     }
                 })
                 .setDone(()-> timer.seconds() >= 6)
                 .setEnd(endCondition -> {
-                    lancador.Lancar(0);
+                    lancador.parar();
                     suporte.Rodar(0);
                     coletor.Coletar(0);
                 })
@@ -131,9 +136,9 @@ public class AutoVE extends LinearOpMode {
         Scheduler.schedule(lancamento1());
 
         while (opModeIsActive()) {
-
             follower.update();
             Scheduler.execute();
+            torreta.update();
 
             telemetry.addData("RPM", lancador.getRPM());
             telemetry.addData("Seguindo caminho", follower.following());
@@ -141,7 +146,7 @@ public class AutoVE extends LinearOpMode {
             telemetry.update();
         }
 
-        lancador.Lancar(0);
+        lancador.parar();
         coletor.Coletar(0);
         suporte.Rodar(0);
         armazenamento.salvarPose(follower.pose());
