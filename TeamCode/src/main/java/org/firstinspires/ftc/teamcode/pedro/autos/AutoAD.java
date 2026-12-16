@@ -169,7 +169,6 @@ public class AutoAD extends LinearOpMode {
 
             telemetry.addData("RPM", lancador.getRPM());
             telemetry.addData("Seguindo caminho", follower.following());
-
             telemetry.update();
         }
 

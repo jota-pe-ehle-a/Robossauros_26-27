@@ -42,9 +42,6 @@ public class Robot {
 
     private boolean autoTargetEnabled = false;
 
-    @EasyTunable
-    private static double RPM_ALVO = 200;
-
     public Robot(HardwareMap hardwareMap,Pose poseInicial, Gamepad driver, Gamepad controller){
         if(Objects.equals(poseInicial,new Pose(0,0,0))){
             autoTargetEnabled = false;
@@ -103,10 +100,12 @@ public class Robot {
 //            }
 //        }
 
-        if (controller.x || controller.y) {
+        if (controller.x) {
             this.lancador.Lancar();
-        } else {
+        } else if(controller.y){
             this.lancador.Lancar(true);
+        } else {
+            this.lancador.parar();
         }
         if (controller.right_bumper || controller.left_bumper) {
             this.suporte.Rodar(controller.right_bumper?1:-1);
@@ -124,8 +123,7 @@ public class Robot {
         }
         this.follower.update();
         this.torreta.update();
-        EasyDash.tunables(Robot.class);
-        EasyDash.put("Alvo",RPM_ALVO);
+        EasyDash.tunables(Lancador.Constante.class);
         EasyDash.put("RPM ",lancador.getRPM());
         EasyDash.camera("Webcam1", torreta.source());
         Scheduler.execute();

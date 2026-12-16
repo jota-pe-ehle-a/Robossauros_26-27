@@ -13,16 +13,18 @@ import dev.easyfamily.EasyStack.util.EasyMovingAverageFilter;
 
 public class Lancador extends EasySubsystemBase {
     private EasyMotor motor;
-    private double RPM_ALVO = 210;
-    private double RPM_MINIMO = 185;
     private EasyMovingAverageFilter filter = new EasyMovingAverageFilter(25);
     @EasyTunable
     private EasyFFCoefficients coefficients = new EasyFFCoefficients(0.16,0.0001);
+    public static class Constante {
+        @EasyTunable public static double RPM_ALVO = 280;
+        @EasyTunable public static double RPM_MINIMO = 270;
+    }
     @Override
     public void init(HardwareMap hardwareMap) {
         this.motor = new EasyMotor(hardwareMap,"lancador", EasyMotorType.REV_HD_NAKED).brakeMode();
         this.motor = this.motor.reversed();
-        this.motor.setVelocityPIDF(0.0015,0.001,0,0);
+        this.motor.setVelocityPIDF(0.001,0.001,0,0.0023);
         this.motor.setVoltageCompensation(true);
         this.motor.setVelocityFF(new EasyFFController(coefficients));
     }
@@ -30,7 +32,7 @@ public class Lancador extends EasySubsystemBase {
         return this.run(()->this.motor.setRPM(rpm));
     }
     public void Lancar(){
-        this.motor.setRPM(RPM_ALVO);
+        this.motor.setRPM(Constante.RPM_ALVO);
     }
     public void Lancar(boolean aoContrario){
         if(aoContrario){
@@ -44,7 +46,7 @@ public class Lancador extends EasySubsystemBase {
         return this.filter.calculate(this.motor.getRPM());
     }
     public boolean daPraLancar(){
-        return this.getRPM() >= RPM_MINIMO;
+        return this.getRPM() >= Constante.RPM_MINIMO;
     }
     public boolean isBusy(){
         return this.motor.isMoving();
