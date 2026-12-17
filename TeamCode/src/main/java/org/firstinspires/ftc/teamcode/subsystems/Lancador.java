@@ -4,8 +4,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import dev.easyfamily.EasyStack.Commands.EasyCommand;
 import dev.easyfamily.EasyStack.dashboard.EasyTunable;
-import dev.easyfamily.EasyStack.feedforward.EasyFFCoefficients;
-import dev.easyfamily.EasyStack.feedforward.EasyFFController;
 import dev.easyfamily.EasyStack.hardware.Motors.EasyMotor;
 import dev.easyfamily.EasyStack.hardware.Motors.EasyMotorType;
 import dev.easyfamily.EasyStack.subsytem.EasySubsystemBase;

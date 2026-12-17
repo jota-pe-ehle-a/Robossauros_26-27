@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import android.util.Size;
 
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
@@ -20,6 +22,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
+import java.util.Objects;
 
 import dev.easyfamily.EasyStack.hardware.Motors.EasyMotor;
 import dev.easyfamily.EasyStack.hardware.Motors.EasyMotorType;
@@ -30,10 +33,10 @@ public class Torreta extends EasySubsystemBase {
     private EasyMotor motor;
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
+    private final PoseFactory factory = PoseFactory.radians();
 
     private static final String MOTOR_NAME = "torreta";
     private static final String CAMERA_NAME = "Webcam1";
-    private static final String TARGET_NAME = "RED SCORING";
 
     private static final double LIMITE_MAX = 0.5;
     private static final double LIMITE_MIN = -0.5;
@@ -45,6 +48,9 @@ public class Torreta extends EasySubsystemBase {
     private double ultimoAlvo = 0.0;
 
     private boolean inicializado = false;
+
+    private double offsetX = 0.0;
+    private double offsetY = 0.0;
 
     @Override
     public void init(HardwareMap hardwareMap) {
@@ -101,74 +107,23 @@ public class Torreta extends EasySubsystemBase {
             return;
         }
         List<AprilTagDetection> detections = aprilTag.getDetections();
-        Double erroAngular = calcularErroAngular(detections);
+        Double erroAngular = this.getMaior(detections) == null ?
+                this.getMaior(detections).ftcPose.bearing :
+                null;
 
         if (erroAngular == null) {
             motor.moveToRotations(ultimoAlvo);
             return;
         }
-        double posicaoAtual = motor.getRotations();
-        double correcao = erroAngular * RAD_TO_ROT * BEARING_DIRECTION;
+        double posicaoAtual = motor.getRotations()*2.0*Math.PI;
+        double novoAlvo = normalizarAngulo(posicaoAtual+erroAngular);
 
-        double novoAlvo = posicaoAtual + correcao;
-
-        novoAlvo = normalizarAngulo(novoAlvo*2.0*Math.PI)/(2.0*Math.PI);
 
         ultimoAlvo = limitar(novoAlvo);
 
         motor.moveToRotations(ultimoAlvo);
     }
 
-    private Double calcularErroAngular(
-            List<AprilTagDetection> detections
-    ) {
-
-        if (detections == null || detections.isEmpty()) {
-            return null;
-        }
-
-        double somaSenos = 0;
-        double somaCossenos = 0;
-
-        int quantidade = 0;
-
-        for (AprilTagDetection detection : detections) {
-            if (!(detection instanceof AprilTagClusterDetection)) {
-                continue;
-            }
-            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
-            if (cluster.metadata == null) {
-                continue;
-            }
-            if (!TARGET_NAME.equals(cluster.metadata.name)) {
-                continue;
-            }
-            if (cluster.ftcPose == null) {
-                continue;
-            }
-            double bearing = cluster.ftcPose.bearing;
-            if (!Double.isFinite(bearing)) {
-                continue;
-            }
-            somaSenos += Math.sin(bearing);
-            somaCossenos += Math.cos(bearing);
-
-            quantidade++;
-        }
-
-        if (quantidade == 0) {
-            return null;
-        }
-
-        if (Math.hypot(somaSenos, somaCossenos) < 1e-9) {
-            return null;
-        }
-
-        return Math.atan2(
-                somaSenos,
-                somaCossenos
-        );
-    }
 
     private double limitar(double valor) {
         return Math.max(LIMITE_MIN, Math.min(LIMITE_MAX, valor));
@@ -214,5 +169,52 @@ public class Torreta extends EasySubsystemBase {
                 Math.sin(angulo),
                 Math.cos(angulo)
         );
+    }
+    private Pose getPoseTorreta(){
+        AprilTagClusterDetection cluster = this.getMaior(this.aprilTag.getDetections());
+        if(Objects.equals(cluster,null)){
+            return null;
+        }
+        double x = cluster.robotPose.getPosition().toUnit(DistanceUnit.INCH).x;
+        double y = cluster.robotPose.getPosition().toUnit(DistanceUnit.INCH).y;
+        double heading = cluster.robotPose.getOrientation().getYaw(AngleUnit.RADIANS);
+
+        double pedroX = y + 72;
+        double pedroY = 72 - x;
+        double pedroHeading = heading - (Math.PI/2);
+        pedroHeading = AngleUnit.normalizeRadians(pedroHeading);
+
+        return factory.of(pedroX,pedroY,pedroHeading);
+    }
+    public AprilTagClusterDetection getMaior(List<AprilTagDetection> detections){
+        int maior = 0;
+        AprilTagClusterDetection cluster = null;
+        for(AprilTagDetection d : detections){
+            if(d instanceof AprilTagClusterDetection){
+                if(((AprilTagClusterDetection)d).percentClusterFound > maior){
+                    cluster = (AprilTagClusterDetection) d;
+                    maior = cluster.percentClusterFound;
+                }
+            }
+        }
+        return cluster;
+    }
+    private Pose transformarPoseTorretaParaRobo() {
+        Pose poseDaTorreta = this.getPoseTorreta();
+
+        double anguloEncoder = this.motor.getRotations() * 2.0 * Math.PI;
+
+        double headingRobo = AngleUnit.normalizeRadians(poseDaTorreta.heading() - anguloEncoder);
+
+        double deslocamentoX = offsetX * Math.cos(headingRobo) - offsetY * Math.sin(headingRobo);
+        double deslocamentoY = offsetX * Math.sin(headingRobo) + offsetY * Math.cos(headingRobo);
+
+        double xRobo = poseDaTorreta.x() - deslocamentoX;
+        double yRobo = poseDaTorreta.y() - deslocamentoY;
+
+        return factory.of(xRobo, yRobo, headingRobo);
+    }
+    public Pose getPose(){
+        return this.transformarPoseTorretaParaRobo();
     }
 }

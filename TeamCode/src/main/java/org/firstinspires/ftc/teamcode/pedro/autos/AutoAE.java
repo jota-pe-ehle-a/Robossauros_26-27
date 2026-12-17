@@ -25,6 +25,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Torreta;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import java.util.Objects;
+
 @Autonomous(name="Azul Esquerda")
 public class AutoAE extends LinearOpMode {
 
@@ -165,6 +167,15 @@ public class AutoAE extends LinearOpMode {
             telemetry.addData("Seguindo caminho", follower.following());
 
             telemetry.update();
+            Pose pose = torreta.getPose();
+            if(!Objects.equals(pose,null)){
+                Pose atual = follower.pose();
+                double xMedio = (atual.x()+pose.x())/2;
+                double yMedio = (atual.y()+pose.y())/2;
+                double hMedio = (atual.heading()+pose.heading())/2;
+
+                follower.setPose(factory.of(xMedio,yMedio,hMedio));
+            }
         }
 
         lancador.parar();

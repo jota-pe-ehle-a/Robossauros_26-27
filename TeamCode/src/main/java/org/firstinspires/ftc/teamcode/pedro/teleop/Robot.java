@@ -124,8 +124,19 @@ public class Robot {
         this.follower.update();
         this.torreta.update();
         EasyDash.tunables(Lancador.Constante.class);
-        EasyDash.put("RPM ",lancador.getRPM());
         EasyDash.camera("Webcam1", torreta.source());
+        Pose pose = torreta.getPose();
+        EasyDash.put("Pose da Câmera ", pose!=null? pose.toString() : "Pose não encontrada pela Câmera");
+        EasyDash.put("Pose do Follower ", this.follower.pose().toString());
+        if(!Objects.equals(pose,null)){
+            Pose atual = follower.pose();
+            double xMedio = (atual.x()+pose.x())/2;
+            double yMedio = (atual.y()+pose.y())/2;
+            double hMedio = (atual.heading()+pose.heading())/2;
+
+            follower.setPose(factory.of(xMedio,yMedio,hMedio));
+        }
+        EasyDash.tick();
         Scheduler.execute();
     }
     private boolean atPose(Pose pose, double toleranciaX, double toleranciaY){
@@ -133,10 +144,10 @@ public class Robot {
         double distancia = Math.hypot(Math.abs(this.follower.pose().x()-pose.x()),Math.abs(this.follower.pose().y()-pose.y()));
         return raio > distancia;
     }
-    private boolean atPoseAtirar(){
-        return    this.atPose(atirarAzulDireita,24,24)
-                ||this.atPose(atirarAzulEsquerda,24,24)
-                ||this.atPose(atirarVermelhoDireita,24,24)
-                ||this.atPose(atirarVermelhoEsquerda,24,24);
-    }
+//    private boolean atPoseAtirar(){
+//        return    this.atPose(atirarAzulDireita,24,24)
+//                ||this.atPose(atirarAzulEsquerda,24,24)
+//                ||this.atPose(atirarVermelhoDireita,24,24)
+//                ||this.atPose(atirarVermelhoEsquerda,24,24);
+//    }
 }

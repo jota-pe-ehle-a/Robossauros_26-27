@@ -25,6 +25,8 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import java.util.Objects;
+
 import dev.easyfamily.EasyStack.Commands.EasyCommandScheduler;
 
 @Autonomous(name = "Vermelho Direita")
@@ -160,6 +162,15 @@ public class AutoVD extends LinearOpMode {
             telemetry.addData("RPM", lancador.getRPM());
             telemetry.addData("Seguindo caminho", follower.following());
             telemetry.update();
+            Pose pose = torreta.getPose();
+            if(!Objects.equals(pose,null)){
+                Pose atual = follower.pose();
+                double xMedio = (atual.x()+pose.x())/2;
+                double yMedio = (atual.y()+pose.y())/2;
+                double hMedio = (atual.heading()+pose.heading())/2;
+
+                follower.setPose(factory.of(xMedio,yMedio,hMedio));
+            }
         }
 
         lancador.parar();
