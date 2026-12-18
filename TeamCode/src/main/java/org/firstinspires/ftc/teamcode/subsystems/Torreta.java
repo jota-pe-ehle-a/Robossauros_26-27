@@ -104,6 +104,7 @@ public class Torreta extends EasySubsystemBase {
             );
         }
         this.lL3A = hardwareMap.get(Limelight3A.class,"limelight");
+        this.lL3A.setPollRateHz(100);
         this.lL3A.pipelineSwitch(0);
         this.lL3A.start();
         visionPortal = builder.build();
@@ -191,7 +192,7 @@ public class Torreta extends EasySubsystemBase {
         Pose3D  pose3D = lastPose;
         if(result == null){
             if(result.isValid()){
-                pose3D = result.getBotpose_MT2();
+                pose3D = result.getBotpose();
             }
         }
         double x = pose3D.getPosition().toUnit(DistanceUnit.INCH).x;
