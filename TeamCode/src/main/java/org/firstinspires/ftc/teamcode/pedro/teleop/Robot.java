@@ -108,7 +108,7 @@ public class Robot {
             this.lancador.parar();
         }
         if (controller.right_bumper || controller.left_bumper) {
-            this.suporte.Rodar(controller.right_bumper?1:-1);
+            this.suporte.Rodar(controller.right_bumper? .7:-.7);
         } else {
             this.suporte.Rodar(0);
         }

@@ -5,12 +5,15 @@ import android.util.Size;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.robotcore.external.stream.CameraStreamSource;
@@ -34,14 +37,17 @@ public class Torreta extends EasySubsystemBase {
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
     private final PoseFactory factory = PoseFactory.radians();
+    private Limelight3A lL3A;
+    private Pose3D lastPose = new Pose3D(
+            new Position(DistanceUnit.METER,0,0,0,0),
+            new YawPitchRollAngles(AngleUnit.RADIANS,0,0,0,0)
+    );
 
     private static final String MOTOR_NAME = "torreta";
     private static final String CAMERA_NAME = "Webcam1";
 
     private static final double LIMITE_MAX = 0.5;
     private static final double LIMITE_MIN = -0.5;
-
-    private static final double RAD_TO_ROT = 1.0 / (2.0 * Math.PI);
 
     private static final double BEARING_DIRECTION = 1.0;
 
@@ -85,7 +91,7 @@ public class Torreta extends EasySubsystemBase {
         CameraName camera;
 
         try {
-            camera = hardwareMap.get(CameraName.class, CAMERA_NAME);
+            camera = hardwareMap.get(CameraName.class, "limelight");
         } catch (IllegalArgumentException e) {
             camera = null;
         }
@@ -97,6 +103,9 @@ public class Torreta extends EasySubsystemBase {
                     BuiltinCameraDirection.BACK
             );
         }
+        this.lL3A = hardwareMap.get(Limelight3A.class,"limelight");
+        this.lL3A.pipelineSwitch(0);
+        this.lL3A.start();
         visionPortal = builder.build();
         inicializado = true;
         setDefaultCommand(this.run(this::update));
@@ -106,12 +115,19 @@ public class Torreta extends EasySubsystemBase {
         if (!inicializado) {
             return;
         }
-        List<AprilTagDetection> detections = aprilTag.getDetections();
-        Double erroAngular = this.getMaior(detections) == null ?
-                this.getMaior(detections).ftcPose.bearing :
-                null;
+//        List<AprilTagDetection> detections = aprilTag.getDetections();
+//        Double erroAngular = this.getMaior(detections) == null ?
+//                this.getMaior(detections).ftcPose.bearing :
+//                null;
+        LLResult result = lL3A.getLatestResult();
+        double erroAngular = Double.NaN;
+        if(result != null){
+            if(result.isValid()){
+                erroAngular = Math.toRadians(result.getTx());
+            }
+        }
 
-        if (erroAngular == null) {
+        if (Double.isNaN(erroAngular)) {
             motor.moveToRotations(ultimoAlvo);
             return;
         }
@@ -138,32 +154,32 @@ public class Torreta extends EasySubsystemBase {
         motor.moveToRotations(ultimoAlvo);
     }
 
-    public void stopStreaming() {
-        if (visionPortal != null) {
-            visionPortal.stopStreaming();
-        }
-    }
-
-    public void resumeStreaming() {
-        if (visionPortal != null) {
-            visionPortal.resumeStreaming();
-        }
-    }
+//    public void stopStreaming() {
+//        if (visionPortal != null) {
+//            visionPortal.stopStreaming();
+//        }
+//    }
+//
+//    public void resumeStreaming() {
+//        if (visionPortal != null) {
+//            visionPortal.resumeStreaming();
+//        }
+//    }
 
     public CameraStreamSource source() {
         return visionPortal;
     }
 
-    public void close() {
-        if (motor != null) {
-            motor.stop();
-        }
-        if (visionPortal != null) {
-            visionPortal.close();
-            visionPortal = null;
-        }
-        inicializado = false;
-    }
+//    public void close() {
+//        if (motor != null) {
+//            motor.stop();
+//        }
+//        if (visionPortal != null) {
+//            visionPortal.close();
+//            visionPortal = null;
+//        }
+//        inicializado = false;
+//    }
     private double normalizarAngulo(double angulo) {
         return Math.atan2(
                 Math.sin(angulo),
@@ -171,35 +187,42 @@ public class Torreta extends EasySubsystemBase {
         );
     }
     private Pose getPoseTorreta(){
-        AprilTagClusterDetection cluster = this.getMaior(this.aprilTag.getDetections());
-        if(Objects.equals(cluster,null)){
-            return null;
+        LLResult result = this.lL3A.getLatestResult();
+        Pose3D  pose3D = lastPose;
+        if(result == null){
+            if(result.isValid()){
+                pose3D = result.getBotpose_MT2();
+            }
         }
-        double x = cluster.robotPose.getPosition().toUnit(DistanceUnit.INCH).x;
-        double y = cluster.robotPose.getPosition().toUnit(DistanceUnit.INCH).y;
-        double heading = cluster.robotPose.getOrientation().getYaw(AngleUnit.RADIANS);
+        double x = pose3D.getPosition().toUnit(DistanceUnit.INCH).x;
+        double y = pose3D.getPosition().toUnit(DistanceUnit.INCH).y;
+        double heading = pose3D.getOrientation().getYaw(AngleUnit.RADIANS);
 
         double pedroX = y + 72;
         double pedroY = 72 - x;
         double pedroHeading = heading - (Math.PI/2);
         pedroHeading = AngleUnit.normalizeRadians(pedroHeading);
 
+        this.lastPose = pose3D;
         return factory.of(pedroX,pedroY,pedroHeading);
     }
-    public AprilTagClusterDetection getMaior(List<AprilTagDetection> detections){
-        int maior = 0;
-        AprilTagClusterDetection cluster = null;
-        for(AprilTagDetection d : detections){
-            if(d instanceof AprilTagClusterDetection){
-                if(((AprilTagClusterDetection)d).percentClusterFound > maior){
-                    cluster = (AprilTagClusterDetection) d;
-                    maior = cluster.percentClusterFound;
-                }
-            }
-        }
-        return cluster;
-    }
+//    public AprilTagClusterDetection getMaior(List<AprilTagDetection> detections){
+//        int maior = 0;
+//        AprilTagClusterDetection cluster = null;
+//        for(AprilTagDetection d : detections){
+//            if(d instanceof AprilTagClusterDetection){
+//                if(((AprilTagClusterDetection)d).percentClusterFound > maior){
+//                    cluster = (AprilTagClusterDetection) d;
+//                    maior = cluster.percentClusterFound;
+//                }
+//            }
+//        }
+//        return cluster;
+//    }
     private Pose transformarPoseTorretaParaRobo() {
+        if(this.getPoseTorreta() == null){
+            return null;
+        }
         Pose poseDaTorreta = this.getPoseTorreta();
 
         double anguloEncoder = this.motor.getRotations() * 2.0 * Math.PI;

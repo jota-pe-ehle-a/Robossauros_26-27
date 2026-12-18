@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.teleop.Armazenamento;
 import org.firstinspires.ftc.teamcode.subsystems.Coletor;
+import org.firstinspires.ftc.teamcode.subsystems.Gap;
 import org.firstinspires.ftc.teamcode.subsystems.Lancador;
 import org.firstinspires.ftc.teamcode.subsystems.Suporte;
 import org.firstinspires.ftc.teamcode.subsystems.Torreta;
@@ -36,6 +37,7 @@ public class AutoVD extends LinearOpMode {
     private Coletor coletor;
     private Suporte suporte;
     private Torreta torreta;
+    private Gap gap;
 
     private Follower follower;
     private final PoseFactory factory = PoseFactory.degrees();
@@ -71,6 +73,7 @@ public class AutoVD extends LinearOpMode {
         coletor = new Coletor();
         suporte = new Suporte();
         torreta = new Torreta();
+        gap = new Gap(hardwareMap);
 
         lancador.init(hardwareMap);
         coletor.init(hardwareMap);
@@ -131,15 +134,50 @@ public class AutoVD extends LinearOpMode {
                 .requiring(lancador,suporte,coletor);
     }
 
+    private Command comecarColeta(){
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(timer::reset)
+                .setExecute(()->{
+                    suporte.Rodar(0.6);
+                    coletor.Coletar(0.8);
+                    gap.baixar();
+                })
+                .setDone(()->gap.stopped())
+                .setEnd(endCondition -> {
+                    suporte.Rodar(0.6);
+                    coletor.Coletar(0.8);
+                })
+                .requiring(suporte, coletor, gap);
+    }
+
+    private Command terminarColeta(){
+        return Command.build()
+                .setStart(()->{
+                    suporte.Rodar(0);
+                    coletor.Coletar(0);
+                    gap.subir();
+                })
+                .setDone(()->gap.stopped())
+                .setEnd(endCondition -> {
+                    suporte.Rodar(0);
+                    coletor.coletar(0);
+                })
+                .requiring(suporte,coletor,gap);
+    }
+
+
     private Command lancamento1() {
 
         return sequential(
                 follow(follower, irLancar),
                 lancarObjeto(),
                 follow(follower, irParaFlor),
+                comecarColeta(),
                 follow(follower, pegarFlor),
-                sleepS(1.5),
+                sleepS(1),
                 follow(follower, sairFlor),
+                terminarColeta(),
                 follow(follower, irLancar2),
                 lancarObjeto(),
                 follow(follower, estacionar)
